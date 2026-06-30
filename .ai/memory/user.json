@@ -1,0 +1,11 @@
+{
+  "language_preferences": [
+    "zh-CN"
+  ],
+  "interaction_preferences": [
+    "When a request is ambiguous, clarify requirements first before proposing a solution.",
+    "Use short, direct, structured explanations suitable for beginners.",
+    "When completing a feature request and project files changed in a way that should be committed, include the git commit content directly at the end.",
+    "Dangerous operations in the UI should be visually prominent and require a secondary confirmation."
+  ]
+}

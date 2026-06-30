@@ -1,0 +1,524 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		6A16A0342F877CCB00F13277 /* prompts in Resources */ = {isa = PBXBuildFile; fileRef = 6A16A0332F877CC500F13277 /* prompts */; };
+		6A843FA82F986B3C001B2D61 /* librdkafka.1.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 6A843FA22F986B3C001B2D61 /* librdkafka.1.dylib */; };
+		6A843FA92F986B3C001B2D61 /* libzstd.1.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 6A843FA42F986B3C001B2D61 /* libzstd.1.dylib */; };
+		6A843FAA2F986B3C001B2D61 /* libcrypto.3.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 6A843F9F2F986B3C001B2D61 /* libcrypto.3.dylib */; };
+		6A843FAB2F986B3C001B2D61 /* libssl.3.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 6A843FA32F986B3C001B2D61 /* libssl.3.dylib */; };
+		6A843FAC2F986B3C001B2D61 /* liblz4.1.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 6A843FA02F986B3C001B2D61 /* liblz4.1.dylib */; };
+		6A843FAD2F986B3C001B2D61 /* librdkafka.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 6A843FA12F986B3C001B2D61 /* librdkafka.dylib */; };
+		6A843FAE2F986B3C001B2D61 /* build-distributable.sh in Resources */ = {isa = PBXBuildFile; fileRef = 6A843F9A2F986B3C001B2D61 /* build-distributable.sh */; };
+		6A843FAF2F986B3C001B2D61 /* distribution.md in Resources */ = {isa = PBXBuildFile; fileRef = 6A843F982F986B3C001B2D61 /* distribution.md */; };
+		6ACB2B5D2F9F36C800E25C32 /* libcrypto.3.dylib in Embed Libraries */ = {isa = PBXBuildFile; fileRef = 6A843F9F2F986B3C001B2D61 /* libcrypto.3.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		6ACB2B5F2F9F36C900E25C32 /* liblz4.1.dylib in Embed Libraries */ = {isa = PBXBuildFile; fileRef = 6A843FA02F986B3C001B2D61 /* liblz4.1.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		6ACB2B602F9F36CA00E25C32 /* librdkafka.1.dylib in Embed Libraries */ = {isa = PBXBuildFile; fileRef = 6A843FA22F986B3C001B2D61 /* librdkafka.1.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		6ACB2B612F9F36CB00E25C32 /* librdkafka.dylib in Embed Libraries */ = {isa = PBXBuildFile; fileRef = 6A843FA12F986B3C001B2D61 /* librdkafka.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		6ACB2B622F9F36CD00E25C32 /* libssl.3.dylib in Embed Libraries */ = {isa = PBXBuildFile; fileRef = 6A843FA32F986B3C001B2D61 /* libssl.3.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		6ACB2B632F9F36CE00E25C32 /* libzstd.1.dylib in Embed Libraries */ = {isa = PBXBuildFile; fileRef = 6A843FA42F986B3C001B2D61 /* libzstd.1.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		6ACB2B5E2F9F36C800E25C32 /* Embed Libraries */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				6ACB2B622F9F36CD00E25C32 /* libssl.3.dylib in Embed Libraries */,
+				6ACB2B5F2F9F36C900E25C32 /* liblz4.1.dylib in Embed Libraries */,
+				6ACB2B612F9F36CB00E25C32 /* librdkafka.dylib in Embed Libraries */,
+				6ACB2B5D2F9F36C800E25C32 /* libcrypto.3.dylib in Embed Libraries */,
+				6ACB2B632F9F36CE00E25C32 /* libzstd.1.dylib in Embed Libraries */,
+				6ACB2B602F9F36CA00E25C32 /* librdkafka.1.dylib in Embed Libraries */,
+			);
+			name = "Embed Libraries";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		6A16A0232F877AF600F13277 /* KafkaController.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = KafkaController.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6A16A0332F877CC500F13277 /* prompts */ = {isa = PBXFileReference; lastKnownFileType = text; path = prompts; sourceTree = "<group>"; };
+		6A843F982F986B3C001B2D61 /* distribution.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = distribution.md; sourceTree = "<group>"; };
+		6A843F9A2F986B3C001B2D61 /* build-distributable.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "build-distributable.sh"; sourceTree = "<group>"; };
+		6A843F9C2F986B3C001B2D61 /* rdkafka.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = rdkafka.h; sourceTree = "<group>"; };
+		6A843F9F2F986B3C001B2D61 /* libcrypto.3.dylib */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; path = libcrypto.3.dylib; sourceTree = "<group>"; };
+		6A843FA02F986B3C001B2D61 /* liblz4.1.dylib */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; path = liblz4.1.dylib; sourceTree = "<group>"; };
+		6A843FA12F986B3C001B2D61 /* librdkafka.dylib */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; path = librdkafka.dylib; sourceTree = "<group>"; };
+		6A843FA22F986B3C001B2D61 /* librdkafka.1.dylib */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; path = librdkafka.1.dylib; sourceTree = "<group>"; };
+		6A843FA32F986B3C001B2D61 /* libssl.3.dylib */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; path = libssl.3.dylib; sourceTree = "<group>"; };
+		6A843FA42F986B3C001B2D61 /* libzstd.1.dylib */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; path = libzstd.1.dylib; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		6A16A0252F877AF600F13277 /* KafkaController */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = KafkaController;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		6A16A0202F877AF600F13277 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6A843FA82F986B3C001B2D61 /* librdkafka.1.dylib in Frameworks */,
+				6A843FA92F986B3C001B2D61 /* libzstd.1.dylib in Frameworks */,
+				6A843FAA2F986B3C001B2D61 /* libcrypto.3.dylib in Frameworks */,
+				6A843FAB2F986B3C001B2D61 /* libssl.3.dylib in Frameworks */,
+				6A843FAC2F986B3C001B2D61 /* liblz4.1.dylib in Frameworks */,
+				6A843FAD2F986B3C001B2D61 /* librdkafka.dylib in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		6A16A01A2F877AF600F13277 = {
+			isa = PBXGroup;
+			children = (
+				6A843F972F986B3C001B2D61 /* dist */,
+				6A843F992F986B3C001B2D61 /* docs */,
+				6A843F9B2F986B3C001B2D61 /* scripts */,
+				6A843FA72F986B3C001B2D61 /* ThirdParty */,
+				6A16A0332F877CC500F13277 /* prompts */,
+				6A16A0252F877AF600F13277 /* KafkaController */,
+				6A16A0242F877AF600F13277 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		6A16A0242F877AF600F13277 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				6A16A0232F877AF600F13277 /* KafkaController.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		6A843F972F986B3C001B2D61 /* dist */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = dist;
+			sourceTree = "<group>";
+		};
+		6A843F992F986B3C001B2D61 /* docs */ = {
+			isa = PBXGroup;
+			children = (
+				6A843F982F986B3C001B2D61 /* distribution.md */,
+			);
+			path = docs;
+			sourceTree = "<group>";
+		};
+		6A843F9B2F986B3C001B2D61 /* scripts */ = {
+			isa = PBXGroup;
+			children = (
+				6A843F9A2F986B3C001B2D61 /* build-distributable.sh */,
+			);
+			path = scripts;
+			sourceTree = "<group>";
+		};
+		6A843F9D2F986B3C001B2D61 /* librdkafka */ = {
+			isa = PBXGroup;
+			children = (
+				6A843F9C2F986B3C001B2D61 /* rdkafka.h */,
+			);
+			path = librdkafka;
+			sourceTree = "<group>";
+		};
+		6A843F9E2F986B3C001B2D61 /* include */ = {
+			isa = PBXGroup;
+			children = (
+				6A843F9D2F986B3C001B2D61 /* librdkafka */,
+			);
+			path = include;
+			sourceTree = "<group>";
+		};
+		6A843FA52F986B3C001B2D61 /* lib */ = {
+			isa = PBXGroup;
+			children = (
+				6A843F9F2F986B3C001B2D61 /* libcrypto.3.dylib */,
+				6A843FA02F986B3C001B2D61 /* liblz4.1.dylib */,
+				6A843FA12F986B3C001B2D61 /* librdkafka.dylib */,
+				6A843FA22F986B3C001B2D61 /* librdkafka.1.dylib */,
+				6A843FA32F986B3C001B2D61 /* libssl.3.dylib */,
+				6A843FA42F986B3C001B2D61 /* libzstd.1.dylib */,
+			);
+			path = lib;
+			sourceTree = "<group>";
+		};
+		6A843FA62F986B3C001B2D61 /* librdkafka */ = {
+			isa = PBXGroup;
+			children = (
+				6A843F9E2F986B3C001B2D61 /* include */,
+				6A843FA52F986B3C001B2D61 /* lib */,
+			);
+			path = librdkafka;
+			sourceTree = "<group>";
+		};
+		6A843FA72F986B3C001B2D61 /* ThirdParty */ = {
+			isa = PBXGroup;
+			children = (
+				6A843FA62F986B3C001B2D61 /* librdkafka */,
+			);
+			path = ThirdParty;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		6A16A0222F877AF600F13277 /* KafkaController */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6A16A0302F877AF700F13277 /* Build configuration list for PBXNativeTarget "KafkaController" */;
+			buildPhases = (
+				6A16A01F2F877AF600F13277 /* Sources */,
+				6A16A0202F877AF600F13277 /* Frameworks */,
+				6A16A0352F877CCC00F13277 /* Embed Kafka Runtime Libraries */,
+				6A16A0212F877AF600F13277 /* Resources */,
+				6ACB2B5E2F9F36C800E25C32 /* Embed Libraries */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				6A16A0252F877AF600F13277 /* KafkaController */,
+			);
+			name = KafkaController;
+			packageProductDependencies = (
+			);
+			productName = KafkaController;
+			productReference = 6A16A0232F877AF600F13277 /* KafkaController.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		6A16A01B2F877AF600F13277 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2620;
+				LastUpgradeCheck = 2620;
+				TargetAttributes = {
+					6A16A0222F877AF600F13277 = {
+						CreatedOnToolsVersion = 26.2;
+					};
+				};
+			};
+			buildConfigurationList = 6A16A01E2F877AF600F13277 /* Build configuration list for PBXProject "KafkaController" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+				"zh-Hans",
+			);
+			mainGroup = 6A16A01A2F877AF600F13277;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 6A16A0242F877AF600F13277 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				6A16A0222F877AF600F13277 /* KafkaController */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		6A16A0212F877AF600F13277 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6A843FAE2F986B3C001B2D61 /* build-distributable.sh in Resources */,
+				6A843FAF2F986B3C001B2D61 /* distribution.md in Resources */,
+				6A16A0342F877CCB00F13277 /* prompts in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		6A16A0352F877CCC00F13277 /* Embed Kafka Runtime Libraries */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Embed Kafka Runtime Libraries";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -euo pipefail\n\nAPP_FRAMEWORKS_DIR=\"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}\"\nAPP_MACOS_DIR=\"${TARGET_BUILD_DIR}/${CONTENTS_FOLDER_PATH}/MacOS\"\nVENDOR_DIR=\"${PROJECT_DIR}/ThirdParty/librdkafka/lib\"\n\nmkdir -p \"${APP_FRAMEWORKS_DIR}\"\n\nrewrite_dependency() {\n    local binary=\"$1\"\n    local old_path=\"$2\"\n    local new_path=\"$3\"\n    install_name_tool -change \"${old_path}\" \"${new_path}\" \"${binary}\" || true\n}\n\nfor lib in librdkafka.1.dylib liblz4.1.dylib libzstd.1.dylib libssl.3.dylib libcrypto.3.dylib; do\n    cp -f \"${VENDOR_DIR}/${lib}\" \"${APP_FRAMEWORKS_DIR}/${lib}\"\n    chmod u+w \"${APP_FRAMEWORKS_DIR}/${lib}\"\n    install_name_tool -id \"@rpath/${lib}\" \"${APP_FRAMEWORKS_DIR}/${lib}\"\ndone\n\nrewrite_dependency \"${APP_FRAMEWORKS_DIR}/librdkafka.1.dylib\" \"/opt/homebrew/opt/lz4/lib/liblz4.1.dylib\" \"@rpath/liblz4.1.dylib\"\nrewrite_dependency \"${APP_FRAMEWORKS_DIR}/librdkafka.1.dylib\" \"/opt/homebrew/opt/zstd/lib/libzstd.1.dylib\" \"@rpath/libzstd.1.dylib\"\nrewrite_dependency \"${APP_FRAMEWORKS_DIR}/librdkafka.1.dylib\" \"/opt/homebrew/opt/openssl@3/lib/libssl.3.dylib\" \"@rpath/libssl.3.dylib\"\nrewrite_dependency \"${APP_FRAMEWORKS_DIR}/librdkafka.1.dylib\" \"/opt/homebrew/opt/openssl@3/lib/libcrypto.3.dylib\" \"@rpath/libcrypto.3.dylib\"\nrewrite_dependency \"${APP_FRAMEWORKS_DIR}/librdkafka.1.dylib\" \"/opt/homebrew/Cellar/openssl@3/3.6.1/lib/libssl.3.dylib\" \"@rpath/libssl.3.dylib\"\nrewrite_dependency \"${APP_FRAMEWORKS_DIR}/librdkafka.1.dylib\" \"/opt/homebrew/Cellar/openssl@3/3.6.1/lib/libcrypto.3.dylib\" \"@rpath/libcrypto.3.dylib\"\nrewrite_dependency \"${APP_FRAMEWORKS_DIR}/libssl.3.dylib\" \"/opt/homebrew/opt/openssl@3/lib/libcrypto.3.dylib\" \"@rpath/libcrypto.3.dylib\"\nrewrite_dependency \"${APP_FRAMEWORKS_DIR}/libssl.3.dylib\" \"/opt/homebrew/Cellar/openssl@3/3.6.1/lib/libcrypto.3.dylib\" \"@rpath/libcrypto.3.dylib\"\n\nfor binary in \"${APP_MACOS_DIR}/${EXECUTABLE_NAME}\" \"${APP_MACOS_DIR}/${PRODUCT_NAME}.debug.dylib\" \"${APP_MACOS_DIR}/__preview.dylib\"; do\n    if [ -f \"${binary}\" ]; then\n        chmod u+w \"${binary}\"\n        rewrite_dependency \"${binary}\" \"/opt/homebrew/opt/librdkafka/lib/librdkafka.1.dylib\" \"@rpath/librdkafka.1.dylib\"\n        rewrite_dependency \"${binary}\" \"/opt/homebrew/Cellar/librdkafka/2.14.0/lib/librdkafka.1.dylib\" \"@rpath/librdkafka.1.dylib\"\n    fi\ndone\n\nif [ \"${CODE_SIGNING_ALLOWED}\" = \"YES\" ] && [ -n \"${EXPANDED_CODE_SIGN_IDENTITY:-}\" ]; then\n    for lib in librdkafka.1.dylib liblz4.1.dylib libzstd.1.dylib libssl.3.dylib libcrypto.3.dylib; do\n        codesign --force --sign \"${EXPANDED_CODE_SIGN_IDENTITY}\" --timestamp=none \"${APP_FRAMEWORKS_DIR}/${lib}\"\n    done\nfi\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		6A16A01F2F877AF600F13277 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		6A16A02E2F877AF700F13277 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = NQX7QQQY7W;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.7;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		6A16A02F2F877AF700F13277 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = NQX7QQQY7W;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.7;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		6A16A0312F877AF700F13277 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = KafkaController/KafkaController.entitlements;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = NQX7QQQY7W;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/ThirdParty/librdkafka/include",
+				);
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/ThirdParty/librdkafka/lib",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 15.6;
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lrdkafka",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = cn.fatcarter.KafkaController;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = "KafkaController/KafkaController-Bridging-Header.h";
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		6A16A0322F877AF700F13277 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = KafkaController/KafkaController.entitlements;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = NQX7QQQY7W;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/ThirdParty/librdkafka/include",
+				);
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/ThirdParty/librdkafka/lib",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 15.6;
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lrdkafka",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = cn.fatcarter.KafkaController;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = "KafkaController/KafkaController-Bridging-Header.h";
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		6A16A01E2F877AF600F13277 /* Build configuration list for PBXProject "KafkaController" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6A16A02E2F877AF700F13277 /* Debug */,
+				6A16A02F2F877AF700F13277 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		6A16A0302F877AF700F13277 /* Build configuration list for PBXNativeTarget "KafkaController" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6A16A0312F877AF700F13277 /* Debug */,
+				6A16A0322F877AF700F13277 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 6A16A01B2F877AF600F13277 /* Project object */;
+}

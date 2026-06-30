@@ -1,0 +1,100 @@
+{
+  "entries": [
+    {
+      "date": "2026-04-09",
+      "summary": "Implemented the first Kafka integration slice using librdkafka for the macOS SwiftUI app. Added an Xcode bridging header, C wrapper, Swift KafkaClient API, debug metadata printing, and sandbox network entitlement. Verified with xcodebuild after installing librdkafka through Homebrew."
+    },
+    {
+      "date": "2026-04-09",
+      "summary": "Implemented the SwiftData-backed Kafka cluster persistence foundation and the initial cluster list milestone. Replaced the sample Item model with ClusterConfigurationRecord, seeded a default cluster when storage is empty, and updated the SwiftUI app to show a read-only saved cluster list with detail viewing and connection testing."
+    },
+    {
+      "date": "2026-04-09",
+      "summary": "Implemented cluster configuration CRUD interactions on top of the SwiftData list view. The app now supports adding a cluster, editing all persisted fields in the right-side form, validating required fields, confirming deletions, keeping selection stable after save/delete, and reusing the current form values for connection testing."
+    },
+    {
+      "date": "2026-04-09",
+      "summary": "Implemented the first runtime cluster management UI. Added non-persistent per-cluster connection state, connect/disconnect actions, metadata loading for brokers and topics, connection state indicators in the cluster list, and a three-section detail layout with Overview, Metadata, and Configuration tabs. Configuration changes after a successful connection now mark the cluster as requiring reconnect."
+    },
+    {
+      "date": "2026-04-09",
+      "summary": "Refined the cluster management UI by moving cluster-level metadata such as broker information and aggregate topic statistics into the Overview tab. The Metadata tab now focuses on topics only, using a lazy-loaded scroll view plus search filtering to improve responsiveness on larger topic lists."
+    },
+    {
+      "date": "2026-04-09",
+      "summary": "Adjusted the cluster management interaction model so configuration editing is opened from the Overview page in a separate sheet instead of a dedicated segmented tab. Added a topic refresh action with loading state to the Metadata page while keeping the management view focused on Overview and Metadata."
+    },
+    {
+      "date": "2026-04-09",
+      "summary": "Refined cluster management creation and editing flows by opening new cluster configuration in a sheet before persistence, inserting records only after save, automatically scrolling the list back to the top for newly created clusters, and closing the editor after successful saves. Also refactored the main cluster UI into feature-scoped files under Features/Clusters to keep ContentView focused on coordination."
+    },
+    {
+      "date": "2026-04-10",
+      "summary": "Extended Kafka topic metadata to include per-partition details such as leader broker, replicas, in-sync replicas, and watermark offsets. Updated the Metadata page to use a Finder-like split layout where users select a topic from the left column and inspect its partition details in the right pane."
+    },
+    {
+      "date": "2026-04-10",
+      "summary": "Added a Consumers section to cluster management with a split-view browser for consumer groups and their consumed topics. Both topic browsing and consumer-group browsing now support toggling the detail pane open and closed by clicking the same item again."
+    },
+    {
+      "date": "2026-04-10",
+      "summary": "Refined the cluster detail browsing UX by removing the extra section label above the segmented control, widening the segmented control itself, and changing Metadata and Consumers to use animated progressive disclosure: lists fill the full width by default, then shrink smoothly to reveal a detail pane when an item is selected."
+    },
+    {
+      "date": "2026-04-10",
+      "summary": "Fixed the segmented control label bug by hiding the Picker label, simplified Topic detail so partitions render as a single in-place list instead of a nested split view, and added partition message browsing for the earliest or latest N messages through a dedicated sheet backed by librdkafka polling."
+    },
+    {
+      "date": "2026-04-10",
+      "summary": "Refined topic management UX by renaming the Metadata section to Topics, disabling the Connect action while already connected, enlarging the Topic overview header, switching partitions to a list presentation, and moving message browsing to the Topic overview so users can load earliest/latest N messages for one partition or all partitions together, sorted by timestamp."
+    },
+    {
+      "date": "2026-04-10",
+      "summary": "Reworked the topic partition area into a table-style view and added the first produce-message workflow. Users can now open a dialog from the Partitions header and send a single Kafka message to an auto-assigned partition or a specific partition, with key/value input backed by librdkafka produce calls."
+    },
+    {
+      "date": "2026-04-10",
+      "summary": "Enhanced message sheets with larger padded card-based layouts, clearer topic targeting, emphasized blue primary actions, and a success tip before closing after sends. Reworked consumer group detail into a full-width overview header plus topic-section tables that show one row per partition with client, consumer ID, committed offset, high watermark, and lag, including partitions that have committed offsets even when no active member is currently assigned."
+    },
+    {
+      "date": "2026-04-10",
+      "summary": "Refined cluster management UX: produce-message sheet no longer auto-closes after send and now supports clearing inputs with tighter spacing; topic and consumer-group detail views gained local refresh actions and tables with a minimum three-row height; consumer-group detail now appears immediately and lazily loads topic sections with placeholders and optional topic search for large groups; cluster deletion was moved from the edit sheet into the Overview connection area and now clears runtime connection state before removal."
+    },
+    {
+      "date": "2026-04-10",
+      "summary": "Further refined management browsing UX: consumer-group topic sections now render in delayed batches while scrolling; the delete-cluster action in Overview uses a destructive prominent button; the topic-messages sheet now defaults message count to 10, allows direct count input, simplifies the header by removing the redundant scope line, supports value filtering, and shows messages in a table where clicking the value column copies the full payload."
+    },
+    {
+      "date": "2026-04-10",
+      "summary": "Adjusted cluster loading strategy so Connect only verifies Kafka connectivity; heavy Topics metadata and Consumer Groups queries are now loaded lazily when the user enters the corresponding page, reducing connection latency for tunnel-based clusters."
+    },
+    {
+      "date": "2026-04-10",
+      "summary": "Added Kafka topic administration to the Topics page: users can create topics with name/partition-count/replication-factor and delete topics through a prominent destructive action with secondary confirmation. Also centered the disconnected empty states for Topics and Consumers for a cleaner layout."
+    },
+    {
+      "date": "2026-04-10",
+      "summary": "Stabilized desktop layout by setting the main window design size to 1440x900 and enforcing it as the minimum size. Added derived Consumer Group display statuses (Active, Rebalancing, Inactive, Unknown) with color badges in both the list and detail header, and aligned the Topic Partitions table styling with the Consumers detail tables."
+    },
+    {
+      "date": "2026-04-10",
+      "summary": "Added app-level localization infrastructure with runtime language detection and switching based on the system locale. The app now injects a LanguageManager and locale at the root, ships English and Simplified Chinese Localizable.strings resources, and localizes the main cluster management UI, topics/consumers pages, and major sheets."
+    },
+    {
+      "date": "2026-04-18",
+      "summary": "Verified Release app packaging succeeds to a local .app bundle with vendored librdkafka dylibs embedded. Added a distributable macOS packaging script and distribution guide that expect a Developer ID Application certificate and an optional notarytool keychain profile for notarization."
+    },
+    {
+      "date": "2026-04-21",
+      "summary": "Added topic-to-consumer-group relationship browsing in Topic detail for non-protected topics. A new View Consumers action opens an in-place sheet, triggers shared consumer-group loading on first open when not yet loaded, supports manual refresh via the existing Consumers refresh flow, and shows an explicit empty placeholder when no groups consume the selected topic."
+    },
+    {
+      "date": "2026-04-21",
+      "summary": "Preserved Topics and Consumers page UI state across segmented tab switching by hoisting search and selection state into the shared detail container. Also enlarged the topic consumer-groups sheet on macOS so the related group list is readable without manual resizing."
+    },
+    {
+      "date": "2026-04-22",
+      "summary": "Added a local packaging script for personal use and testing. The new build-local-app.sh script builds a Release macOS app with local signing, copies the app bundle into dist/, and creates a companion zip without requiring Developer ID signing or notarization."
+    }
+  ]
+}

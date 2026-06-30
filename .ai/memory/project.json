@@ -1,0 +1,22 @@
+{
+  "name": "KafkaController",
+  "platform": "macOS",
+  "stack": [
+    "SwiftUI",
+    "Xcode"
+  ],
+  "current_focus": "Kafka control application foundation",
+  "kafka_integration": {
+    "library": "librdkafka",
+    "integration_mode": "Vendored native dylibs under ThirdParty/librdkafka, embedded into the app bundle at build time",
+    "current_scope": [
+      "Swift to C bridge",
+      "test connection",
+      "fetch cluster metadata",
+      "print broker and topic info",
+      "fetch consumer groups",
+      "fetch topics consumed by each consumer group"
+    ],
+    "authentication": "Not implemented yet; local development currently assumes no auth."
+  }
+}
