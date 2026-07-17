@@ -26,6 +26,7 @@ struct ContentView: View {
     @State private var showConfigurationSheet = false
     @State private var formMessage: FormMessage?
     @State private var shouldScrollListToTop = false
+    @State private var configurationPersistenceError: String?
 
     private let listTopID = "cluster-list-top"
     private let detailAnimation = Animation.easeInOut(duration: 0.24)
@@ -76,16 +77,21 @@ struct ContentView: View {
                         cluster: selectedCluster,
                         selectedSection: $selectedSection,
                         connectionStatus: viewModel.status(for: selectedCluster.persistentModelID),
-                        metadata: viewModel.metadata(for: selectedCluster.persistentModelID),
-                        consumerGroups: viewModel.consumerGroups(for: selectedCluster.persistentModelID),
+                        metadataSummary: viewModel.metadataSummary(for: selectedCluster.persistentModelID),
+                        brokerConfigurations: viewModel.brokerConfigurations(for: selectedCluster.persistentModelID),
+                        brokerConfigurationErrors: viewModel.brokerConfigurationErrors(for: selectedCluster.persistentModelID),
+                        isRefreshingBrokerConfigurations: viewModel.isRefreshingBrokerConfigurations(for: selectedCluster.persistentModelID),
+                        consumerGroups: viewModel.consumerGroupSummaries(for: selectedCluster.persistentModelID),
                         clusterID: selectedCluster.persistentModelID,
                         isRefreshingMetadata: viewModel.isRefreshingMetadata(for: selectedCluster.persistentModelID),
+                        topicListError: viewModel.topicListError(for: selectedCluster.persistentModelID),
                         isRefreshingConsumerGroups: viewModel.isRefreshingConsumerGroups(for: selectedCluster.persistentModelID),
-                        hasLoadedConsumerGroups: viewModel.hasLoadedConsumerGroups(for: selectedCluster.persistentModelID),
+                        consumerGroupListError: viewModel.consumerGroupListError(for: selectedCluster.persistentModelID),
                         needsReconnect: viewModel.needsReconnect(
                             for: selectedCluster.persistentModelID,
                             configuration: selectedCluster.connectionConfiguration
                         ),
+                        canCancelConnection: viewModel.canCancelConnection(for: selectedCluster.persistentModelID),
                         onConnect: {
                             Task {
                                 await viewModel.connect(
@@ -100,6 +106,20 @@ struct ContentView: View {
                         onDisconnect: {
                             viewModel.disconnect(clusterID: selectedCluster.persistentModelID)
                         },
+                        onCancelConnection: {
+                            viewModel.cancelConnection(clusterID: selectedCluster.persistentModelID)
+                        },
+                        onRegenerateClientID: {
+                            regenerateClientID(for: selectedCluster)
+                        },
+                        onRefreshClusterOverview: {
+                            Task {
+                                await viewModel.loadClusterOverview(
+                                    clusterID: selectedCluster.persistentModelID,
+                                    forceRefresh: true
+                                )
+                            }
+                        },
                         onRefreshTopics: {
                             Task {
                                 await viewModel.refreshMetadata(clusterID: selectedCluster.persistentModelID)
@@ -110,16 +130,43 @@ struct ContentView: View {
                                 await viewModel.refreshConsumerGroups(clusterID: selectedCluster.persistentModelID)
                             }
                         },
-                        onRefreshTopic: { clusterID, topicName in
-                            try await viewModel.refreshTopic(
-                                clusterID: clusterID,
+                        topicDetailStateForName: { topicName in
+                            viewModel.topicDetailState(
+                                for: selectedCluster.persistentModelID,
                                 topicName: topicName
                             )
                         },
-                        onRefreshConsumerGroup: { clusterID, groupID in
-                            try await viewModel.refreshConsumerGroup(
-                                clusterID: clusterID,
+                        onLoadTopicDetail: { clusterID, topicName, forceRefresh in
+                            Task {
+                                await viewModel.loadTopicDetail(
+                                    clusterID: clusterID,
+                                    topicName: topicName,
+                                    forceRefresh: forceRefresh
+                                )
+                            }
+                        },
+                        groupDetailStateForID: { groupID in
+                            viewModel.consumerGroupDetailState(
+                                for: selectedCluster.persistentModelID,
                                 groupID: groupID
+                            )
+                        },
+                        onLoadConsumerGroupDetail: { clusterID, groupID, forceRefresh in
+                            Task {
+                                await viewModel.loadConsumerGroupDetail(
+                                    clusterID: clusterID,
+                                    groupID: groupID,
+                                    forceRefresh: forceRefresh
+                                )
+                            }
+                        },
+                        onLoadConsumerGroupTopics: { clusterID in
+                            try await viewModel.loadConsumerGroupTopics(clusterID: clusterID)
+                        },
+                        onCreateConsumerGroup: { clusterID, request in
+                            try await viewModel.createConsumerGroup(
+                                clusterID: clusterID,
+                                request: request
                             )
                         },
                         onCreateTopic: { clusterID, name, partitionCount, replicationFactor in
@@ -154,6 +201,21 @@ struct ContentView: View {
                                 value: value
                             )
                         },
+                        topicConsumerGroupsStateForTopic: { topicName in
+                            viewModel.topicConsumerGroupsState(
+                                for: selectedCluster.persistentModelID,
+                                topicName: topicName
+                            )
+                        },
+                        onLoadTopicConsumerGroups: { clusterID, topicName, forceRefresh in
+                            Task {
+                                await viewModel.loadTopicConsumerGroups(
+                                    clusterID: clusterID,
+                                    topicName: topicName,
+                                    forceRefresh: forceRefresh
+                                )
+                            }
+                        },
                         onEditConfiguration: {
                             beginEditing(cluster: selectedCluster)
                         },
@@ -180,10 +242,26 @@ struct ContentView: View {
                 connectionStatus: editingConnectionStatus,
                 needsReconnect: editingNeedsReconnect,
                 formMessage: formMessage,
+                onRegenerateClientID: {
+                    draft.clientID = KafkaClientIdentifier.generate()
+                },
                 onSave: saveCluster,
                 onDiscardChanges: discardDraftChanges,
                 onClose: closeConfigurationSheet
             )
+        }
+        .alert(
+            languageManager.string("dialog.configurationSaveFailed.title"),
+            isPresented: Binding(
+                get: { configurationPersistenceError != nil },
+                set: { if !$0 { configurationPersistenceError = nil } }
+            )
+        ) {
+            Button(languageManager.string("action.close"), role: .cancel) {
+                configurationPersistenceError = nil
+            }
+        } message: {
+            Text(configurationPersistenceError ?? "")
         }
         .task {
             ensureDefaultClusterIfNeeded()
@@ -233,6 +311,7 @@ struct ContentView: View {
         guard clusters.isEmpty else { return }
 
         let defaultCluster = ClusterConfigurationRecord.defaultRecord()
+        defaultCluster.clientID = KafkaClientIdentifier.generate()
         modelContext.insert(defaultCluster)
 
         do {
@@ -248,7 +327,7 @@ struct ContentView: View {
     }
 
     private func createCluster() {
-        draft = ClusterConfigurationDraft(configuration: KafkaConnectionConfiguration(name: "New Cluster"))
+        draft = ClusterConfigurationDraft(configuration: .newCluster(name: "New Cluster"))
         editingClusterID = nil
         isCreatingNewCluster = true
         formMessage = .info("form.cluster.createHint")
@@ -264,7 +343,7 @@ struct ContentView: View {
     }
 
     private func saveCluster() {
-        let configuration = draft.asConfiguration()
+        var configuration = draft.asConfiguration()
         guard !configuration.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             formMessage = .error("form.cluster.nameRequired")
             return
@@ -297,6 +376,9 @@ struct ContentView: View {
         }
 
         guard let editingCluster else { return }
+        if !editingConnectionStatus.allowsClientIDRegeneration {
+            configuration.clientID = editingCluster.clientID
+        }
 
         editingCluster.apply(configuration: configuration)
 
@@ -342,7 +424,7 @@ struct ContentView: View {
         if let editingCluster {
             draft = ClusterConfigurationDraft(configuration: editingCluster.connectionConfiguration)
         } else {
-            draft = ClusterConfigurationDraft(configuration: KafkaConnectionConfiguration(name: "New Cluster"))
+            draft = ClusterConfigurationDraft(configuration: .newCluster(name: "New Cluster"))
         }
         formMessage = nil
     }
@@ -360,9 +442,15 @@ struct ContentView: View {
 
         switch section {
         case .overview:
-            break
+            guard !viewModel.hasLoadedBrokerConfigurations(for: clusterID),
+                  !viewModel.isRefreshingBrokerConfigurations(for: clusterID) else {
+                return
+            }
+            Task {
+                await viewModel.loadClusterOverview(clusterID: clusterID)
+            }
         case .metadata:
-            guard viewModel.metadata(for: clusterID) == nil,
+            guard !viewModel.hasLoadedMetadata(for: clusterID),
                   !viewModel.isRefreshingMetadata(for: clusterID) else {
                 return
             }
@@ -371,7 +459,7 @@ struct ContentView: View {
                 await viewModel.refreshMetadata(clusterID: clusterID)
             }
         case .consumers:
-            guard viewModel.consumerGroups(for: clusterID).isEmpty,
+            guard !viewModel.hasLoadedConsumerGroups(for: clusterID),
                   !viewModel.isRefreshingConsumerGroups(for: clusterID) else {
                 return
             }
@@ -379,6 +467,29 @@ struct ContentView: View {
             Task {
                 await viewModel.refreshConsumerGroups(clusterID: clusterID)
             }
+        }
+    }
+
+    private func regenerateClientID(for cluster: ClusterConfigurationRecord) {
+        guard viewModel.status(for: cluster.persistentModelID).allowsClientIDRegeneration else {
+            return
+        }
+
+        let previousClientID = cluster.clientID
+        let previousUpdatedAt = cluster.updatedAt
+        cluster.clientID = KafkaClientIdentifier.generate()
+        cluster.updatedAt = .now
+        do {
+            try modelContext.save()
+            let clusterLogID = cluster.persistentModelID.storeIdentifier ?? "unknown"
+            Self.logger.info("Kafka配置持久化 Client ID已重新生成 clusterID=\(clusterLogID, privacy: .public) clientID=\(cluster.clientID, privacy: .public)")
+        } catch {
+            cluster.clientID = previousClientID
+            cluster.updatedAt = previousUpdatedAt
+            modelContext.rollback()
+            configurationPersistenceError = error.localizedDescription
+            let clusterLogID = cluster.persistentModelID.storeIdentifier ?? "unknown"
+            Self.logger.error("Kafka配置持久化 Client ID保存失败 clusterID=\(clusterLogID, privacy: .public) error=\(error.localizedDescription, privacy: .private)")
         }
     }
 }

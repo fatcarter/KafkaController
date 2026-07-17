@@ -24,6 +24,16 @@
 		6ACB2B632F9F36CE00E25C32 /* libzstd.1.dylib in Embed Libraries */ = {isa = PBXBuildFile; fileRef = 6A843FA42F986B3C001B2D61 /* libzstd.1.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		6AD0000B2FA0000000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6A16A01B2F877AF600F13277 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6A16A0222F877AF600F13277;
+			remoteInfo = KafkaController;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXCopyFilesBuildPhase section */
 		6ACB2B5E2F9F36C800E25C32 /* Embed Libraries */ = {
 			isa = PBXCopyFilesBuildPhase;
@@ -45,6 +55,7 @@
 
 /* Begin PBXFileReference section */
 		6A16A0232F877AF600F13277 /* KafkaController.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = KafkaController.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6AD000012FA0000000000001 /* KafkaControllerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KafkaControllerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		6A16A0332F877CC500F13277 /* prompts */ = {isa = PBXFileReference; lastKnownFileType = text; path = prompts; sourceTree = "<group>"; };
 		6A843F982F986B3C001B2D61 /* distribution.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = distribution.md; sourceTree = "<group>"; };
 		6A843F9A2F986B3C001B2D61 /* build-distributable.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "build-distributable.sh"; sourceTree = "<group>"; };
@@ -63,6 +74,11 @@
 			path = KafkaController;
 			sourceTree = "<group>";
 		};
+		6AD000022FA0000000000001 /* KafkaControllerTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = KafkaControllerTests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -71,11 +87,13 @@
 			buildActionMask = 2147483647;
 			files = (
 				6A843FA82F986B3C001B2D61 /* librdkafka.1.dylib in Frameworks */,
-				6A843FA92F986B3C001B2D61 /* libzstd.1.dylib in Frameworks */,
-				6A843FAA2F986B3C001B2D61 /* libcrypto.3.dylib in Frameworks */,
-				6A843FAB2F986B3C001B2D61 /* libssl.3.dylib in Frameworks */,
-				6A843FAC2F986B3C001B2D61 /* liblz4.1.dylib in Frameworks */,
-				6A843FAD2F986B3C001B2D61 /* librdkafka.dylib in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6AD000042FA0000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -91,6 +109,7 @@
 				6A843FA72F986B3C001B2D61 /* ThirdParty */,
 				6A16A0332F877CC500F13277 /* prompts */,
 				6A16A0252F877AF600F13277 /* KafkaController */,
+				6AD000022FA0000000000001 /* KafkaControllerTests */,
 				6A16A0242F877AF600F13277 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -99,6 +118,7 @@
 			isa = PBXGroup;
 			children = (
 				6A16A0232F877AF600F13277 /* KafkaController.app */,
+				6AD000012FA0000000000001 /* KafkaControllerTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -181,9 +201,9 @@
 			buildPhases = (
 				6A16A01F2F877AF600F13277 /* Sources */,
 				6A16A0202F877AF600F13277 /* Frameworks */,
-				6A16A0352F877CCC00F13277 /* Embed Kafka Runtime Libraries */,
 				6A16A0212F877AF600F13277 /* Resources */,
 				6ACB2B5E2F9F36C800E25C32 /* Embed Libraries */,
+				6A16A0352F877CCC00F13277 /* Embed Kafka Runtime Libraries */,
 			);
 			buildRules = (
 			);
@@ -199,6 +219,29 @@
 			productReference = 6A16A0232F877AF600F13277 /* KafkaController.app */;
 			productType = "com.apple.product-type.application";
 		};
+		6AD000062FA0000000000001 /* KafkaControllerTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6AD000092FA0000000000001 /* Build configuration list for PBXNativeTarget "KafkaControllerTests" */;
+			buildPhases = (
+				6AD000032FA0000000000001 /* Sources */,
+				6AD000042FA0000000000001 /* Frameworks */,
+				6AD000052FA0000000000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				6AD0000A2FA0000000000001 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				6AD000022FA0000000000001 /* KafkaControllerTests */,
+			);
+			name = KafkaControllerTests;
+			packageProductDependencies = (
+			);
+			productName = KafkaControllerTests;
+			productReference = 6AD000012FA0000000000001 /* KafkaControllerTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -211,6 +254,10 @@
 				TargetAttributes = {
 					6A16A0222F877AF600F13277 = {
 						CreatedOnToolsVersion = 26.2;
+					};
+					6AD000062FA0000000000001 = {
+						CreatedOnToolsVersion = 26.2;
+						TestTargetID = 6A16A0222F877AF600F13277;
 					};
 				};
 			};
@@ -230,6 +277,7 @@
 			projectRoot = "";
 			targets = (
 				6A16A0222F877AF600F13277 /* KafkaController */,
+				6AD000062FA0000000000001 /* KafkaControllerTests */,
 			);
 		};
 /* End PBXProject section */
@@ -242,6 +290,13 @@
 				6A843FAE2F986B3C001B2D61 /* build-distributable.sh in Resources */,
 				6A843FAF2F986B3C001B2D61 /* distribution.md in Resources */,
 				6A16A0342F877CCB00F13277 /* prompts in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6AD000052FA0000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -276,7 +331,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		6AD000032FA0000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		6AD0000A2FA0000000000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6A16A0222F877AF600F13277 /* KafkaController */;
+			targetProxy = 6AD0000B2FA0000000000001 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		6A16A02E2F877AF700F13277 /* Debug */ = {
@@ -497,6 +567,42 @@
 			};
 			name = Release;
 		};
+		6AD000072FA0000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = NQX7QQQY7W;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.6;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = cn.fatcarter.KafkaControllerTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/KafkaController.app/Contents/MacOS/KafkaController";
+			};
+			name = Debug;
+		};
+		6AD000082FA0000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = NQX7QQQY7W;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.6;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = cn.fatcarter.KafkaControllerTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/KafkaController.app/Contents/MacOS/KafkaController";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -514,6 +620,15 @@
 			buildConfigurations = (
 				6A16A0312F877AF700F13277 /* Debug */,
 				6A16A0322F877AF700F13277 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		6AD000092FA0000000000001 /* Build configuration list for PBXNativeTarget "KafkaControllerTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6AD000072FA0000000000001 /* Debug */,
+				6AD000082FA0000000000001 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

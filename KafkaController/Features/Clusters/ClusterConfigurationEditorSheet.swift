@@ -8,6 +8,7 @@ struct ClusterConfigurationEditorSheet: View {
     let connectionStatus: KafkaConfigurationViewModel.ClusterConnectionStatus
     let needsReconnect: Bool
     let formMessage: FormMessage?
+    let onRegenerateClientID: () -> Void
     let onSave: () -> Void
     let onDiscardChanges: () -> Void
     let onClose: () -> Void
@@ -30,7 +31,28 @@ struct ClusterConfigurationEditorSheet: View {
                 }
 
                 Section(languageManager.string("config.common")) {
-                    TextField(languageManager.string("overview.clientID"), text: $draft.clientID)
+                    LabeledContent(languageManager.string("overview.clientID")) {
+                        HStack(spacing: 8) {
+                            TextField(
+                                languageManager.string("overview.clientID"),
+                                text: $draft.clientID
+                            )
+                            .textFieldStyle(.roundedBorder)
+                            .disabled(!connectionStatus.allowsClientIDRegeneration)
+                            Button(action: onRegenerateClientID) {
+                                Image(systemName: "arrow.clockwise")
+                            }
+                            .buttonStyle(.borderless)
+                            .disabled(!connectionStatus.allowsClientIDRegeneration)
+                            .help(languageManager.string("action.regenerateClientID"))
+                            .accessibilityLabel(languageManager.string("action.regenerateClientID"))
+                        }
+                    }
+                    if !connectionStatus.allowsClientIDRegeneration {
+                        Text(languageManager.string("overview.clientIDLocked"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                 }
 
                 Section {

@@ -17,23 +17,37 @@ struct ClusterManagementDetailView: View {
     @Binding var selectedSection: ClusterDetailSection
 
     let connectionStatus: KafkaConfigurationViewModel.ClusterConnectionStatus
-    let metadata: KafkaMetadata?
-    let consumerGroups: [KafkaConsumerGroup]
+    let metadataSummary: KafkaMetadataSummary?
+    let brokerConfigurations: [KafkaBrokerConfiguration]
+    let brokerConfigurationErrors: [Int32: String]
+    let isRefreshingBrokerConfigurations: Bool
+    let consumerGroups: [KafkaConsumerGroupSummary]
     let clusterID: PersistentIdentifier
     let isRefreshingMetadata: Bool
+    let topicListError: String?
     let isRefreshingConsumerGroups: Bool
-    let hasLoadedConsumerGroups: Bool
+    let consumerGroupListError: String?
     let needsReconnect: Bool
+    let canCancelConnection: Bool
     let onConnect: () -> Void
     let onDisconnect: () -> Void
+    let onCancelConnection: () -> Void
+    let onRegenerateClientID: () -> Void
+    let onRefreshClusterOverview: () -> Void
     let onRefreshTopics: () -> Void
     let onRefreshConsumerGroups: () -> Void
-    let onRefreshTopic: (PersistentIdentifier, String) async throws -> KafkaTopicInfo
-    let onRefreshConsumerGroup: (PersistentIdentifier, String) async throws -> KafkaConsumerGroup
+    let topicDetailStateForName: (String) -> AsyncLoadState<KafkaTopicInfo>
+    let onLoadTopicDetail: (PersistentIdentifier, String, Bool) -> Void
+    let groupDetailStateForID: (String) -> AsyncLoadState<KafkaConsumerGroup>
+    let onLoadConsumerGroupDetail: (PersistentIdentifier, String, Bool) -> Void
+    let onLoadConsumerGroupTopics: (PersistentIdentifier) async throws -> [KafkaTopicSummary]
+    let onCreateConsumerGroup: (PersistentIdentifier, KafkaConsumerGroupCreationRequest) async throws -> KafkaConsumerGroupCreationResult
     let onCreateTopic: (PersistentIdentifier, String, Int32, Int16) async throws -> Void
     let onDeleteTopic: (PersistentIdentifier, String) async throws -> Void
     let onLoadTopicMessages: (PersistentIdentifier, KafkaTopicInfo, Int32?, Int, KafkaMessageFetchPosition) async throws -> [KafkaMessageRecord]
     let onProduceMessage: (PersistentIdentifier, String, Int32?, String?, String) async throws -> Void
+    let topicConsumerGroupsStateForTopic: (String) -> AsyncLoadState<[KafkaConsumerGroupSummary]>
+    let onLoadTopicConsumerGroups: (PersistentIdentifier, String, Bool) -> Void
     let onEditConfiguration: () -> Void
     let onDeleteCluster: () -> Void
 
@@ -67,33 +81,40 @@ struct ClusterManagementDetailView: View {
             ClusterOverviewSection(
                 cluster: cluster,
                 connectionStatus: connectionStatus,
-                metadata: metadata,
+                metadataSummary: metadataSummary,
+                brokerConfigurations: brokerConfigurations,
+                brokerConfigurationErrors: brokerConfigurationErrors,
+                isRefreshingBrokerConfigurations: isRefreshingBrokerConfigurations,
                 needsReconnect: needsReconnect,
+                canCancelConnection: canCancelConnection,
                 onConnect: onConnect,
                 onDisconnect: onDisconnect,
+                onCancelConnection: onCancelConnection,
+                onRegenerateClientID: onRegenerateClientID,
+                onRefreshClusterOverview: onRefreshClusterOverview,
                 onEditConfiguration: onEditConfiguration,
                 onDeleteCluster: onDeleteCluster
             )
         case .metadata:
             ClusterMetadataSection(
-                metadata: metadata,
+                metadataSummary: metadataSummary,
                 clusterID: clusterID,
                 connectionStatus: connectionStatus,
-                consumerGroups: consumerGroups,
                 topicSearchText: $topicsViewState.searchText,
                 selectedTopicName: $topicsViewState.selectedTopicName,
                 isRefreshingMetadata: isRefreshingMetadata,
-                isRefreshingConsumerGroups: isRefreshingConsumerGroups,
-                hasLoadedConsumerGroups: hasLoadedConsumerGroups,
+                topicListError: topicListError,
                 needsReconnect: needsReconnect,
                 onConnect: onConnect,
                 onRefreshTopics: onRefreshTopics,
-                onRefreshConsumerGroups: onRefreshConsumerGroups,
-                onRefreshTopic: onRefreshTopic,
+                topicDetailStateForName: topicDetailStateForName,
+                onLoadTopicDetail: onLoadTopicDetail,
                 onCreateTopic: onCreateTopic,
                 onDeleteTopic: onDeleteTopic,
                 onLoadTopicMessages: onLoadTopicMessages,
-                onProduceMessage: onProduceMessage
+                onProduceMessage: onProduceMessage,
+                topicConsumerGroupsStateForTopic: topicConsumerGroupsStateForTopic,
+                onLoadTopicConsumerGroups: onLoadTopicConsumerGroups
             )
         case .consumers:
             ClusterConsumersSection(
@@ -103,10 +124,14 @@ struct ClusterManagementDetailView: View {
                 groupSearchText: $consumersViewState.searchText,
                 selectedGroupID: $consumersViewState.selectedGroupID,
                 isRefreshingConsumerGroups: isRefreshingConsumerGroups,
+                consumerGroupListError: consumerGroupListError,
                 needsReconnect: needsReconnect,
                 onConnect: onConnect,
                 onRefreshConsumerGroups: onRefreshConsumerGroups,
-                onRefreshConsumerGroup: onRefreshConsumerGroup
+                groupDetailStateForID: groupDetailStateForID,
+                onLoadConsumerGroupDetail: onLoadConsumerGroupDetail,
+                onLoadConsumerGroupTopics: onLoadConsumerGroupTopics,
+                onCreateConsumerGroup: onCreateConsumerGroup
             )
         }
     }

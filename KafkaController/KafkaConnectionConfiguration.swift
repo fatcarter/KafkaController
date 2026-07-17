@@ -1,5 +1,31 @@
 import Foundation
 
+enum KafkaClientIdentifier {
+    static let prefix = "KafkaController-"
+    private static let suffixLength = 8
+    private static let alphabet = Array("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz")
+
+    static func generate() -> String {
+        var generator = SystemRandomNumberGenerator()
+        return generate(using: &generator)
+    }
+
+    static func generate<Generator: RandomNumberGenerator>(using generator: inout Generator) -> String {
+        let suffix = String((0 ..< suffixLength).map { _ in
+            alphabet.randomElement(using: &generator)!
+        })
+        return prefix + suffix
+    }
+
+    static func isGeneratedIdentifier(_ value: String) -> Bool {
+        guard value.hasPrefix(prefix) else { return false }
+        let suffix = value.dropFirst(prefix.count)
+        return suffix.count == suffixLength && suffix.allSatisfy { character in
+            character.isASCII && (character.isLetter || character.isNumber)
+        }
+    }
+}
+
 enum KafkaSecurityProtocol: String, CaseIterable, Identifiable, Sendable {
     case plaintext = "PLAINTEXT"
     case ssl = "SSL"
@@ -34,7 +60,13 @@ struct KafkaConnectionConfiguration: Sendable, Equatable {
     var requestTimeoutMilliseconds: Int = 5_000
     var enableSSLVerification: Bool = true
 
+    static func newCluster(name: String) -> KafkaConnectionConfiguration {
+        var configuration = KafkaConnectionConfiguration(name: name)
+        configuration.clientID = KafkaClientIdentifier.generate()
+        return configuration
+    }
+
     var kafkaConfig: KafkaConfig {
-        KafkaConfig(bootstrapServers: bootstrapServers)
+        KafkaConfig(bootstrapServers: bootstrapServers, clientID: clientID)
     }
 }

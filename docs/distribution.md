@@ -1,39 +1,67 @@
-# macOS Distribution
+# macOS 分发说明
 
-This project already builds a working local `.app`, but public distribution requires a different signing path than local development.
+项目支持本机安装包和公开分发包两种构建方式。本机安装使用 Xcode 开发签名；公开分发需要 Developer ID 签名与 Apple 公证。
 
-## Build a local app for personal use
+当前仓库内置的 librdkafka、OpenSSL、lz4 和 zstd 动态库均为 `arm64`，源码构建及分发包仅支持 Apple Silicon Mac。
 
-If you only need a local `.app` for running and testing on your own machine, use:
+## 构建并安装本机应用
+
+执行：
 
 ```bash
 chmod +x ./scripts/build-local-app.sh
 ./scripts/build-local-app.sh
 ```
 
-Outputs:
+脚本默认完成以下操作：
 
-- `dist/KafkaController.app`
-- `dist/KafkaController-local.zip`
+- 构建 Release 版本并校验 Bundle ID、Team ID、代码签名和 App Sandbox 权限。
+- 安全替换 `/Applications/KafkaController.app`，不删除或修改用户容器中的配置数据。
+- 如果安装前应用正在运行，先正常退出，安装成功后自动重新打开。
+- 生成 `dist/KafkaController-local.zip` 本地分发压缩包。
+- 安装失败时恢复原应用；脚本不会自动使用 `sudo`。
 
-This path uses the normal local Xcode signing flow and does not require a `Developer ID Application` certificate or notarization.
+如需安装到其他位置，优先使用 `INSTALL_APP_PATH`：
 
-## Requirements
+```bash
+INSTALL_APP_PATH="$HOME/Applications/KafkaController.app" \
+./scripts/build-local-app.sh
+```
 
-- A `Developer ID Application` certificate installed in Keychain with its private key
-- A notarization profile configured for `notarytool`
-- Xcode command line tools
+旧版 `OUTPUT_APP_PATH` 仍可用于指定安装路径；同时设置两个变量时，以 `INSTALL_APP_PATH` 为准。`ZIP_PATH` 可单独覆盖压缩包输出位置。
 
-## Current project state
+## Kafka 配置持久化与旧数据迁移
 
-- Bundle identifier: `cn.fatcarter.KafkaController`
-- Team identifier: `NQX7QQQY7W`
-- Hardened runtime: enabled
-- Entitlements: app sandbox + outbound network client
+Kafka 连接配置固定保存在应用沙盒内：
 
-## Configure notarization credentials
+```text
+~/Library/Containers/cn.fatcarter.KafkaController/Data/Library/Application Support/KafkaController/KafkaController.store
+```
 
-Create a keychain profile once:
+本地安装脚本只替换 `.app`，不会清理上述用户数据。新版本首次启动时会检查同一沙盒 `Application Support/default.store` 中的旧版配置，并按完整连接配置执行一次性合并：
+
+- 完全相同的配置只保留一条。
+- 内容不同的配置全部保留，不覆盖新库现有记录。
+- 新库仅包含未修改的出厂默认配置且旧库非空时，移除默认占位后导入旧配置。
+- 导入记录保留原创建时间和更新时间。
+- 迁移成功后写入完成标记，用户后续编辑或删除配置时旧记录不会重新出现。
+- 迁移失败不阻断启动、不写完成标记，旧库不会被删除，下次启动会自动重试。
+- 应用不会读取沙盒外 `~/Library/Application Support/default.store` 等全局同名文件。
+
+## 公开分发要求
+
+- 钥匙串中安装包含私钥的 `Developer ID Application` 证书。
+- 为 `notarytool` 配置公证凭据。
+- 安装 Xcode 命令行工具。
+
+当前工程配置：
+
+- Bundle ID：`cn.fatcarter.KafkaController`
+- Team ID：`NQX7QQQY7W`
+- Hardened Runtime：已启用
+- Entitlements：App Sandbox、出站网络访问
+
+首次配置公证凭据：
 
 ```bash
 xcrun notarytool store-credentials "AC_PASSWORD" \
@@ -42,7 +70,7 @@ xcrun notarytool store-credentials "AC_PASSWORD" \
   --password "<app-specific-password>"
 ```
 
-## Build a distributable package
+构建公开分发包：
 
 ```bash
 APPLE_IDENTITY="Developer ID Application: Your Name (TEAMID)" \
@@ -50,24 +78,14 @@ NOTARY_PROFILE="AC_PASSWORD" \
 ./scripts/build-distributable.sh
 ```
 
-Outputs:
+输出：
 
 - `dist/KafkaController.xcarchive`
 - `dist/KafkaController.zip`
 
-If `NOTARY_PROFILE` is set, the script also submits the zip for notarization and staples the ticket back onto the app inside the archive.
+设置 `NOTARY_PROFILE` 后，脚本会提交压缩包进行公证，并将公证票据装订到归档中的应用。
 
-## Current blocker on this machine
-
-The current environment can build a local Release `.app`, but it cannot produce a distributable archive yet because the required signing identity is not available to `xcodebuild`.
-
-Typical fixes:
-
-- Install the `Developer ID Application` certificate into the login keychain
-- Ensure the private key is present
-- If you only have development certificates, archive/export for public distribution will still fail
-
-## Verify locally
+## 本地验证公开分发包
 
 ```bash
 codesign -d --verbose=4 dist/KafkaController.xcarchive/Products/Applications/KafkaController.app
@@ -75,14 +93,4 @@ xcrun stapler validate dist/KafkaController.xcarchive/Products/Applications/Kafk
 spctl -a -t exec -vv dist/KafkaController.xcarchive/Products/Applications/KafkaController.app
 ```
 
-## 本地数据存储
-
-Kafka 连接配置使用 SwiftData 持久化保存。应用现在固定使用自身 `Application Support/KafkaController/KafkaController.store` 作为数据文件，避免开发运行、沙盒运行、本地 `.app` 包运行时读写不同的默认 `default.store` 文件。
-
-沙盒版本的数据路径：
-
-```bash
-~/Library/Containers/cn.fatcarter.KafkaController/Data/Library/Application Support/KafkaController/KafkaController.store
-```
-
-首次启动新版本时，如果沙盒 `Application Support/default.store` 中存在旧版 Kafka 配置库，应用会自动复制同名 `-wal`、`-shm` 辅助文件到新的固定目录。迁移只在新库不存在时执行，不会覆盖已有的新库。
+如果公开分发构建失败并提示缺少签名身份，请确认登录钥匙串中已安装 `Developer ID Application` 证书及其私钥。仅有开发证书无法完成公开分发签名。

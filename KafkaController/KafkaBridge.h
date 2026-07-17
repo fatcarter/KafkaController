@@ -37,6 +37,38 @@ typedef struct {
 } KCMetadataSnapshot;
 
 typedef struct {
+    const char *name;
+    int32_t partitionCount;
+} KCTopicSummaryInfo;
+
+typedef struct {
+    KCBrokerInfo *brokers;
+    int32_t brokerCount;
+    KCTopicSummaryInfo *topics;
+    int32_t topicCount;
+} KCMetadataSummarySnapshot;
+
+typedef struct {
+    const char *name;
+    const char *value;
+    int32_t source;
+    int32_t isReadOnly;
+    int32_t isDefault;
+    int32_t isSensitive;
+} KCBrokerConfigEntryInfo;
+
+typedef struct {
+    int32_t brokerID;
+    KCBrokerConfigEntryInfo *entries;
+    int32_t entryCount;
+} KCBrokerConfigSnapshot;
+
+typedef struct {
+    KCTopicInfo topic;
+    int32_t hasTopic;
+} KCTopicDetailSnapshot;
+
+typedef struct {
     const char *topic;
     int32_t partition;
 } KCTopicPartitionAssignment;
@@ -80,6 +112,32 @@ typedef struct {
 } KCConsumerGroupSnapshot;
 
 typedef struct {
+    const char *groupID;
+    const char *state;
+    const char *type;
+} KCConsumerGroupSummaryInfo;
+
+typedef struct {
+    KCConsumerGroupSummaryInfo *groups;
+    int32_t groupCount;
+} KCConsumerGroupSummarySnapshot;
+
+typedef struct {
+    KCConsumerGroupInfo group;
+    int32_t hasGroup;
+} KCConsumerGroupDetailSnapshot;
+
+typedef enum {
+    KCConsumerGroupInitialOffsetEarliest = 0,
+    KCConsumerGroupInitialOffsetLatest = 1
+} KCConsumerGroupInitialOffset;
+
+typedef enum {
+    KCConsumerGroupCreationStrategyAlterOffsets = 0,
+    KCConsumerGroupCreationStrategyOffsetCommit = 1
+} KCConsumerGroupCreationStrategy;
+
+typedef struct {
     const char *key;
     const char *value;
     int64_t offset;
@@ -92,8 +150,14 @@ typedef struct {
     int32_t messageCount;
 } KCMessageSnapshot;
 
-KCKafkaClient *kc_kafka_client_create(const char *bootstrapServers, char *errorBuffer, size_t errorBufferSize);
+KCKafkaClient *kc_kafka_client_create(
+    const char *bootstrapServers,
+    const char *clientID,
+    char *errorBuffer,
+    size_t errorBufferSize
+);
 void kc_kafka_client_destroy(KCKafkaClient *client);
+int32_t kc_kafka_client_active_count(void);
 
 int kc_kafka_client_test_connection(KCKafkaClient *client, int timeoutMs, char *errorBuffer, size_t errorBufferSize);
 int kc_kafka_client_fetch_metadata(
@@ -103,10 +167,56 @@ int kc_kafka_client_fetch_metadata(
     char *errorBuffer,
     size_t errorBufferSize
 );
+int kc_kafka_client_fetch_metadata_summary(
+    KCKafkaClient *client,
+    int timeoutMs,
+    KCMetadataSummarySnapshot *snapshot,
+    char *errorBuffer,
+    size_t errorBufferSize
+);
+int kc_kafka_client_describe_broker_configs(
+    KCKafkaClient *client,
+    int32_t brokerID,
+    int timeoutMs,
+    KCBrokerConfigSnapshot *snapshot,
+    char *errorBuffer,
+    size_t errorBufferSize
+);
+int kc_kafka_client_fetch_topic_detail(
+    KCKafkaClient *client,
+    const char *topicName,
+    int timeoutMs,
+    KCTopicDetailSnapshot *snapshot,
+    char *errorBuffer,
+    size_t errorBufferSize
+);
 int kc_kafka_client_fetch_consumer_groups(
     KCKafkaClient *client,
     int timeoutMs,
     KCConsumerGroupSnapshot *snapshot,
+    char *errorBuffer,
+    size_t errorBufferSize
+);
+int kc_kafka_client_fetch_consumer_group_summaries(
+    KCKafkaClient *client,
+    int timeoutMs,
+    KCConsumerGroupSummarySnapshot *snapshot,
+    char *errorBuffer,
+    size_t errorBufferSize
+);
+int kc_kafka_client_describe_consumer_group_summary(
+    KCKafkaClient *client,
+    const char *groupID,
+    int timeoutMs,
+    KCConsumerGroupSummarySnapshot *snapshot,
+    char *errorBuffer,
+    size_t errorBufferSize
+);
+int kc_kafka_client_fetch_consumer_group_detail(
+    KCKafkaClient *client,
+    const char *groupID,
+    int timeoutMs,
+    KCConsumerGroupDetailSnapshot *snapshot,
     char *errorBuffer,
     size_t errorBufferSize
 );
@@ -147,9 +257,25 @@ int kc_kafka_client_delete_topic(
     char *errorBuffer,
     size_t errorBufferSize
 );
+int kc_kafka_client_create_consumer_group(
+    KCKafkaClient *client,
+    const char *groupID,
+    const char *const *topicNames,
+    int32_t topicCount,
+    KCConsumerGroupInitialOffset initialOffset,
+    int timeoutMs,
+    KCConsumerGroupCreationStrategy *creationStrategy,
+    char *errorBuffer,
+    size_t errorBufferSize
+);
 
 void kc_kafka_metadata_free(KCMetadataSnapshot *snapshot);
+void kc_kafka_metadata_summary_free(KCMetadataSummarySnapshot *snapshot);
+void kc_kafka_broker_config_snapshot_free(KCBrokerConfigSnapshot *snapshot);
+void kc_kafka_topic_detail_free(KCTopicDetailSnapshot *snapshot);
 void kc_kafka_consumer_groups_free(KCConsumerGroupSnapshot *snapshot);
+void kc_kafka_consumer_group_summaries_free(KCConsumerGroupSummarySnapshot *snapshot);
+void kc_kafka_consumer_group_detail_free(KCConsumerGroupDetailSnapshot *snapshot);
 void kc_kafka_message_snapshot_free(KCMessageSnapshot *snapshot);
 
 #endif

@@ -2,79 +2,61 @@ import Foundation
 
 enum KafkaDebugRunner {
     static func runBootstrapCheck() async {
-        let bootstrapServers = ProcessInfo.processInfo.environment["KAFKA_BOOTSTRAP_SERVERS"] ?? "172.16.9.71:9092"
+        let environment = ProcessInfo.processInfo.environment
+        guard environment["KAFKA_DEBUG_BOOTSTRAP_CHECK"] == "1",
+              let bootstrapServers = environment["KAFKA_BOOTSTRAP_SERVERS"]?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !bootstrapServers.isEmpty else {
+            return
+        }
 
         do {
-            let client = try KafkaClient(config: KafkaConfig(bootstrapServers: bootstrapServers))
+            let client = try KafkaClient(
+                config: KafkaConfig(
+                    bootstrapServers: bootstrapServers,
+                    clientID: KafkaClientIdentifier.generate()
+                )
+            )
             try await client.testConnection()
 
-            let metadata = try await client.fetchMetadata()
-            print("Kafka connection succeeded: \(bootstrapServers)")
+            let metadata = try await client.fetchMetadataSummary()
+            print("Kafka调试检查 连接成功")
 
             if metadata.brokers.isEmpty {
-                print("No Kafka brokers were returned.")
+                print("Kafka调试检查 未返回Broker")
             } else {
                 for broker in metadata.brokers {
-                    print("Broker id=\(broker.id) host=\(broker.host) port=\(broker.port)")
+                    print("Kafka调试检查 Broker id=\(broker.id) host=\(broker.host) port=\(broker.port)")
                 }
             }
 
             if metadata.topics.isEmpty {
-                print("No Kafka topics were returned.")
+                print("Kafka调试检查 未返回Topic")
             } else {
                 for topic in metadata.topics {
-                    print("Topic name=\(topic.name) partitions=\(topic.partitionCount)")
+                    print("Kafka调试检查 Topic name=\(topic.name) partitions=\(topic.partitionCount)")
                 }
             }
 
             await runConsumerGroupCheck(client: client)
         } catch {
-            print("Kafka debug check failed: \(error.localizedDescription)")
+            print("Kafka调试检查 失败 error=\(error.localizedDescription)")
         }
     }
 
     static func runConsumerGroupCheck(client: KafkaClient) async {
         do {
-            let consumerGroups = try await client.fetchConsumerGroups()
+            let consumerGroups = try await client.fetchConsumerGroupSummaries()
 
             if consumerGroups.isEmpty {
-                print("No Kafka consumer groups were returned.")
+                print("Kafka调试检查 未返回消费者组")
                 return
             }
 
             for group in consumerGroups {
-                print(
-                    "ConsumerGroup id=\(group.groupID) state=\(group.state) type=\(group.type) assignor=\(group.partitionAssignor ?? "-")"
-                )
-
-                if group.topics.isEmpty {
-                    print("  No assigned topics.")
-                } else {
-                    for topic in group.topics {
-                        print("  Topic name=\(topic.name) assignedPartitions=\(topic.partitionCount)")
-                    }
-                }
-
-                if group.members.isEmpty {
-                    print("  No active members.")
-                } else {
-                    for member in group.members {
-                        print(
-                            "  Member consumerID=\(member.consumerID) clientID=\(member.clientID) host=\(member.host) groupInstanceID=\(member.groupInstanceID ?? "-")"
-                        )
-
-                        if member.assignments.isEmpty {
-                            print("    No assignments.")
-                        } else {
-                            for assignment in member.assignments {
-                                print("    Assignment topic=\(assignment.topic) partition=\(assignment.partition)")
-                            }
-                        }
-                    }
-                }
+                print("Kafka调试检查 ConsumerGroup id=\(group.groupID) state=\(group.state) type=\(group.type)")
             }
         } catch {
-            print("Kafka consumer group check failed: \(error.localizedDescription)")
+            print("Kafka调试检查 消费者组摘要失败 error=\(error.localizedDescription)")
         }
     }
 }

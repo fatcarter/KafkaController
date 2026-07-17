@@ -108,7 +108,7 @@ extension FormMessage.Level {
     }
 }
 
-extension KafkaMetadata {
+extension KafkaMetadataSummary {
     var totalPartitionCount: Int {
         topics.reduce(0) { $0 + Int($1.partitionCount) }
     }
@@ -131,6 +131,12 @@ extension KafkaConsumerGroup {
         Array(Set(partitionStatuses.map(\.topic))).sorted { $0.localizedStandardCompare($1) == .orderedAscending }
     }
 
+    var displayStatus: ConsumerGroupDisplayStatus {
+        ConsumerGroupDisplayStatus(kafkaState: state)
+    }
+}
+
+extension KafkaConsumerGroupSummary {
     var displayStatus: ConsumerGroupDisplayStatus {
         ConsumerGroupDisplayStatus(kafkaState: state)
     }
