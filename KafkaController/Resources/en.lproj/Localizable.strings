@@ -1,5 +1,6 @@
 "nav.clusters" = "Kafka Clusters";
 "action.addCluster" = "Add Cluster";
+"action.reorderCluster" = "Drag to reorder clusters";
 "state.noClusterSelected.title" = "No Cluster Selected";
 "state.noClusterSelected.description" = "Add a cluster to start managing saved Kafka configurations.";
 "form.cluster.createHint" = "Fill in required fields, then save this cluster.";
@@ -40,6 +41,10 @@
 "overview.noMatchingBrokerConfigurations" = "No configuration properties match the search.";
 "overview.brokerConfiguration" = "Broker %d Configuration";
 "overview.configurationCount" = "%d properties";
+"overview.configurationFilteredCount" = "%d of %d properties";
+"overview.configurationProperty" = "Property";
+"overview.configurationValue" = "Current Value";
+"overview.configurationAttributes" = "Source & Attributes";
 "overview.brokerConfigurationUnavailable" = "Broker %d Configuration Unavailable";
 "overview.configurationSensitive" = "Sensitive value hidden";
 "overview.configurationUnavailable" = "Not provided";

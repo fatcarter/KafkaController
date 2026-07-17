@@ -1,6 +1,13 @@
 import SwiftUI
 
 struct ClusterOverviewSection: View {
+    private enum BrokerConfigurationLayout {
+        static let propertyWidth: CGFloat = 220
+        static let attributesWidth: CGFloat = 190
+        static let columnSpacing: CGFloat = 18
+        static let horizontalPadding: CGFloat = 12
+    }
+
     @EnvironmentObject private var languageManager: LanguageManager
     let cluster: ClusterConfigurationRecord
     let connectionStatus: KafkaConfigurationViewModel.ClusterConnectionStatus
@@ -113,24 +120,44 @@ struct ClusterOverviewSection: View {
                         .textFieldStyle(.roundedBorder)
 
                         ForEach(brokerConfigurations) { configuration in
-                            DisclosureGroup(
-                                isExpanded: brokerExpansionBinding(for: configuration.brokerID)
-                            ) {
-                                let entries = visibleEntries(in: configuration)
-                                if entries.isEmpty {
-                                    Text(languageManager.string("overview.noMatchingBrokerConfigurations"))
+                            let entries = visibleEntries(in: configuration)
+                            if brokerConfigurationSearchKeyword.isEmpty || !entries.isEmpty {
+                                DisclosureGroup(
+                                    isExpanded: brokerExpansionBinding(for: configuration.brokerID)
+                                ) {
+                                    brokerConfigurationTable(entries)
+                                } label: {
+                                    HStack(spacing: 12) {
+                                        Label(
+                                            languageManager.string("overview.brokerConfiguration", configuration.brokerID),
+                                            systemImage: "server.rack"
+                                        )
+                                        .font(.headline)
+
+                                        Spacer(minLength: 12)
+
+                                        Text(configurationCountText(
+                                            visibleCount: entries.count,
+                                            totalCount: configuration.entries.count
+                                        ))
+                                        .font(.caption.monospacedDigit())
                                         .foregroundStyle(.secondary)
-                                } else {
-                                    ForEach(entries) { entry in
-                                        brokerConfigurationRow(entry)
+                                        .padding(.horizontal, 8)
+                                        .padding(.vertical, 3)
+                                        .background(.quaternary, in: Capsule())
                                     }
                                 }
-                            } label: {
-                                LabeledContent(
-                                    languageManager.string("overview.brokerConfiguration", configuration.brokerID),
-                                    value: languageManager.string("overview.configurationCount", configuration.entries.count)
-                                )
                             }
+                        }
+
+                        if !brokerConfigurationSearchKeyword.isEmpty && !hasMatchingBrokerConfigurations {
+                            Label(
+                                languageManager.string("overview.noMatchingBrokerConfigurations"),
+                                systemImage: "magnifyingglass"
+                            )
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.vertical, 8)
                         }
                     }
 
@@ -182,6 +209,14 @@ struct ClusterOverviewSection: View {
             guard expandedBrokerIDs.isEmpty, let firstBrokerID = brokerIDs.sorted().first else { return }
             expandedBrokerIDs.insert(firstBrokerID)
         }
+        .onChange(of: brokerConfigurationSearchText) { _, _ in
+            guard !brokerConfigurationSearchKeyword.isEmpty else { return }
+            expandedBrokerIDs.formUnion(
+                brokerConfigurations.compactMap { configuration in
+                    visibleEntries(in: configuration).isEmpty ? nil : configuration.brokerID
+                }
+            )
+        }
     }
 
     private var statusText: String {
@@ -224,28 +259,108 @@ struct ClusterOverviewSection: View {
     }
 
     private func visibleEntries(in configuration: KafkaBrokerConfiguration) -> [KafkaBrokerConfigEntry] {
-        let keyword = brokerConfigurationSearchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        let entries = keyword.isEmpty
+        let entries = brokerConfigurationSearchKeyword.isEmpty
             ? configuration.entries
             : configuration.entries.filter { entry in
-                entry.name.localizedCaseInsensitiveContains(keyword) ||
-                    (entry.value?.localizedCaseInsensitiveContains(keyword) ?? false)
+                entry.name.localizedCaseInsensitiveContains(brokerConfigurationSearchKeyword) ||
+                    (entry.value?.localizedCaseInsensitiveContains(brokerConfigurationSearchKeyword) ?? false)
             }
         return KafkaBrokerConfigurationOrdering.sorted(entries)
     }
 
-    private func brokerConfigurationRow(_ entry: KafkaBrokerConfigEntry) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(entry.name)
-                .font(.body.monospaced())
-            Text(brokerConfigurationValue(entry))
-                .foregroundStyle(.secondary)
-                .textSelection(.enabled)
-            Text(brokerConfigurationDetails(entry))
-                .font(.caption)
-                .foregroundStyle(.tertiary)
+    private var brokerConfigurationSearchKeyword: String {
+        brokerConfigurationSearchText.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private var hasMatchingBrokerConfigurations: Bool {
+        brokerConfigurations.contains { !visibleEntries(in: $0).isEmpty }
+    }
+
+    private func configurationCountText(visibleCount: Int, totalCount: Int) -> String {
+        guard !brokerConfigurationSearchKeyword.isEmpty else {
+            return languageManager.string("overview.configurationCount", totalCount)
         }
-        .padding(.vertical, 2)
+        return languageManager.string("overview.configurationFilteredCount", visibleCount, totalCount)
+    }
+
+    private func brokerConfigurationTable(_ entries: [KafkaBrokerConfigEntry]) -> some View {
+        // 保持表头和配置项为 Form 的独立子视图，让系统滚动容器按可见区域创建和复用行。
+        // 不要在这里重新包裹普通 VStack，否则单个 Broker 的全部配置会作为一个超大视图一次性布局。
+        Group {
+            brokerConfigurationTableHeader
+
+            ForEach(entries) { entry in
+                brokerConfigurationRow(entry)
+            }
+        }
+    }
+
+    private var brokerConfigurationTableHeader: some View {
+        HStack(alignment: .firstTextBaseline, spacing: BrokerConfigurationLayout.columnSpacing) {
+            Text(languageManager.string("overview.configurationProperty"))
+                .frame(width: BrokerConfigurationLayout.propertyWidth, alignment: .leading)
+
+            Text(languageManager.string("overview.configurationValue"))
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+            Text(languageManager.string("overview.configurationAttributes"))
+                .frame(width: BrokerConfigurationLayout.attributesWidth, alignment: .leading)
+        }
+        .font(.caption.weight(.semibold))
+        .foregroundStyle(.secondary)
+        .padding(.horizontal, BrokerConfigurationLayout.horizontalPadding)
+        .padding(.vertical, 9)
+    }
+
+    private func brokerConfigurationRow(_ entry: KafkaBrokerConfigEntry) -> some View {
+        HStack(alignment: .top, spacing: BrokerConfigurationLayout.columnSpacing) {
+            Text(entry.name)
+                .font(.system(.body, design: .monospaced, weight: .medium))
+                .textSelection(.enabled)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(width: BrokerConfigurationLayout.propertyWidth, alignment: .leading)
+
+            Text(brokerConfigurationValue(entry))
+                .font(.system(.body, design: .monospaced))
+                .textSelection(.enabled)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+            VStack(alignment: .leading, spacing: 6) {
+                Text(languageManager.string(configurationSourceKey(entry.source)))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                if entry.isDefault || entry.isReadOnly {
+                    HStack(spacing: 6) {
+                        if entry.isDefault {
+                            configurationAttributeBadge(
+                                languageManager.string("overview.configurationDefault")
+                            )
+                        }
+                        if entry.isReadOnly {
+                            configurationAttributeBadge(
+                                languageManager.string("overview.configurationReadOnly")
+                            )
+                        }
+                    }
+                }
+            }
+            .frame(width: BrokerConfigurationLayout.attributesWidth, alignment: .leading)
+        }
+        .padding(.horizontal, BrokerConfigurationLayout.horizontalPadding)
+        .padding(.vertical, 10)
+    }
+
+    private func configurationAttributeBadge(_ title: String) -> some View {
+        Text(title)
+            .font(.caption2.weight(.medium))
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 7)
+            .padding(.vertical, 3)
+            .background(.quaternary, in: Capsule())
+            .fixedSize()
     }
 
     private func brokerConfigurationValue(_ entry: KafkaBrokerConfigEntry) -> String {
@@ -253,17 +368,6 @@ struct ClusterOverviewSection: View {
             return languageManager.string("overview.configurationSensitive")
         }
         return entry.value ?? languageManager.string("overview.configurationUnavailable")
-    }
-
-    private func brokerConfigurationDetails(_ entry: KafkaBrokerConfigEntry) -> String {
-        var details = [languageManager.string(configurationSourceKey(entry.source))]
-        if entry.isDefault {
-            details.append(languageManager.string("overview.configurationDefault"))
-        }
-        if entry.isReadOnly {
-            details.append(languageManager.string("overview.configurationReadOnly"))
-        }
-        return details.joined(separator: " · ")
     }
 
     private func configurationSourceKey(_ source: Int32) -> String {

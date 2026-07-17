@@ -34,6 +34,7 @@ struct KafkaPersistentStoreMigrationTests {
         #expect(result.insertedRecordCount == 1)
         #expect(records.count == 1)
         #expect(records[0].name == "生产集群")
+        #expect(records[0].sortOrder == 0)
         #expect(records[0].createdAt == createdAt)
         #expect(records[0].updatedAt == updatedAt)
     }
@@ -72,6 +73,8 @@ struct KafkaPersistentStoreMigrationTests {
         #expect(secondResult.insertedRecordCount == 0)
         #expect(secondResult.duplicateRecordCount == 2)
         #expect(Set(records.map(\.name)) == ["现有集群", "旧库集群"])
+        #expect(ClusterConfigurationOrdering.sorted(records).map(\.name) == ["现有集群", "旧库集群"])
+        #expect(ClusterConfigurationOrdering.sorted(records).map(\.sortOrder) == [0, 1])
     }
 
     @Test("迁移成功写入标记，用户删除配置后旧记录不会复活")

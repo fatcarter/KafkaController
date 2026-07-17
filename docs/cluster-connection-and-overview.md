@@ -4,9 +4,19 @@
 
 KafkaController 直接通过 librdkafka 连接 Kafka Broker，不经过 HTTP 服务。Overview 先读取轻量 Metadata，再按 Broker 加载可获取的全部配置属性；连接、取消、重试和配置加载均由同一集群运行时状态管理。
 
+## Cluster 列表排序
+
+- 左侧 Cluster 列表支持直接拖拽整行调整顺序，行尾图标用于提示该交互。
+- 每次拖拽完成后将所有受影响记录压紧为从 0 开始的连续位置，并一次性保存到 SwiftData。
+- 排序不会改变当前选中的 Cluster，也不会中断现有连接。
+- 新建 Cluster 默认追加到列表末尾；删除 Cluster 后自动压紧剩余顺序。
+- 升级前的记录没有人工顺序，首次加载时按旧版“最近更新优先”规则生成初始顺序，之后编辑配置不会再改变列表位置。
+- 保存失败时回滚本次排序并显示错误，可通过稳定关键字 `CLUSTER_REORDER` 检索归一化、拖拽开始、成功及失败日志。
+
 ## Client ID
 
 - 新建连接配置使用 `KafkaController-<8位字母数字>`，后缀字符范围为 `0-9A-Za-z`。
+- 配置弹窗仅由表单行展示一次 Client ID 标签，输入区域使用无额外描边的原生文本样式。
 - 首次自动创建的默认集群同样生成随机 Client ID。
 - 已保存的旧配置保留原 Client ID，不执行静默批量迁移。
 - 断开或连接失败时可以手工编辑 Client ID，也可以点击刷新按钮重新生成。
@@ -42,7 +52,9 @@ Overview 的 Cluster Metadata 使用两阶段加载：
 - 消息与内部 Topic：`message.max.bytes`、`replica.fetch.max.bytes`、`offsets.topic.replication.factor`、`transaction.state.log.replication.factor`。
 - 协议兼容：`inter.broker.protocol.version`、`log.message.format.version`。
 
-配置列表支持按名称和值搜索，并展示来源、默认和只读标记。敏感配置只显示“敏感配置”，其值不会从 C Bridge 复制到 Swift。
+配置列表使用“配置项、当前值、来源与属性”三列展示。配置项和值使用等宽字体并支持文本选择，长值只在值列内换行；来源独立展示，默认和只读属性使用紧凑标签，不再与值混排。展开后的表头与配置项保持为 `Form` 的独立子视图，由系统滚动容器按可见区域创建和复用，避免一次性布局整个 Broker 配置表。
+
+搜索支持匹配配置名和值。输入关键词后仅保留存在匹配项的 Broker，自动展开搜索结果，并显示“匹配项数 / 总项数”；无结果时只显示一次统一空状态。敏感配置只显示“敏感值已隐藏”，其值不会从 C Bridge 复制到 Swift。
 
 完整 Overview 刷新使用统一加载锁。Metadata 每次成功发布都会递增 revision；Broker 配置结果发布前必须匹配当前客户端、连接 generation 和 Metadata revision，快速重复刷新或切换连接不会写入过期结果。
 
@@ -57,6 +69,7 @@ Overview 的 Cluster Metadata 使用两阶段加载：
 可通过以下稳定关键字串联排查：
 
 - `KAFKA_CLUSTER_CONNECTION`：连接开始、开放取消、取消、成功、失败和断开。
+- `CLUSTER_REORDER`：Cluster 顺序归一化、拖拽保存开始、成功和失败。
 - `KAFKA_CLIENT_LIFECYCLE`：客户端创建、进入销毁队列及 handle/Socket 释放完成。
 - `BROKER_CONFIG_LOAD`：全部 Broker 配置及单 Broker 返回结果。
 - `GROUP_LIST_LOAD`：消费者组轻量列表和串行 Describe 补全。

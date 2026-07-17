@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import KafkaController
 
@@ -86,6 +87,47 @@ struct KafkaConnectionFeatureTests {
         ])
     }
 
+    @Test("Cluster拖拽顺序连续写回模型")
+    func movesClustersAndReindexesEveryRecord() {
+        let records = [
+            makeOrderedRecord(name: "A", sortOrder: 0),
+            makeOrderedRecord(name: "B", sortOrder: 1),
+            makeOrderedRecord(name: "C", sortOrder: 2),
+            makeOrderedRecord(name: "D", sortOrder: 3)
+        ]
+
+        let movedToEnd = ClusterConfigurationOrdering.move(
+            records,
+            fromOffsets: IndexSet(integer: 0),
+            toOffset: 4
+        )
+        let movedToFront = ClusterConfigurationOrdering.move(
+            movedToEnd,
+            fromOffsets: IndexSet([1, 2]),
+            toOffset: 0
+        )
+
+        #expect(movedToEnd.map(\.name) == ["B", "C", "D", "A"])
+        #expect(movedToFront.map(\.name) == ["C", "D", "B", "A"])
+        #expect(movedToFront.map(\.sortOrder) == [0, 1, 2, 3])
+    }
+
+    @Test("旧Cluster顺序按最近更新时间稳定归一化")
+    func normalizesLegacyClusterOrderUsingPreviousRule() {
+        let records = [
+            makeOrderedRecord(name: "较早", sortOrder: 0, updatedAt: Date(timeIntervalSince1970: 100)),
+            makeOrderedRecord(name: "最新", sortOrder: 0, updatedAt: Date(timeIntervalSince1970: 300)),
+            makeOrderedRecord(name: "居中", sortOrder: 0, updatedAt: Date(timeIntervalSince1970: 200))
+        ]
+
+        let didChange = ClusterConfigurationOrdering.normalize(records)
+        let normalized = ClusterConfigurationOrdering.sorted(records)
+
+        #expect(didChange)
+        #expect(normalized.map(\.name) == ["最新", "居中", "较早"])
+        #expect(normalized.map(\.sortOrder) == [0, 1, 2])
+    }
+
     private func makeRecord(clientID: String) -> ClusterConfigurationRecord {
         ClusterConfigurationRecord(
             name: "已有集群",
@@ -101,6 +143,31 @@ struct KafkaConnectionFeatureTests {
             sslKeyPassword: "",
             requestTimeoutMilliseconds: 5_000,
             enableSSLVerification: true
+        )
+    }
+
+    private func makeOrderedRecord(
+        name: String,
+        sortOrder: Int,
+        updatedAt: Date = Date(timeIntervalSince1970: 100)
+    ) -> ClusterConfigurationRecord {
+        ClusterConfigurationRecord(
+            name: name,
+            bootstrapServers: "kafka.example.com:9092",
+            clientID: "KafkaController",
+            securityProtocolRawValue: "PLAINTEXT",
+            saslMechanismRawValue: "PLAIN",
+            saslUsername: "",
+            saslPassword: "",
+            sslCAPath: "",
+            sslCertificatePath: "",
+            sslKeyPath: "",
+            sslKeyPassword: "",
+            requestTimeoutMilliseconds: 5_000,
+            enableSSLVerification: true,
+            sortOrder: sortOrder,
+            createdAt: Date(timeIntervalSince1970: 50),
+            updatedAt: updatedAt
         )
     }
 

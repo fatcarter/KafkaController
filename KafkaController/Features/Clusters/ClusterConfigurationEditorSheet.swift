@@ -37,7 +37,8 @@ struct ClusterConfigurationEditorSheet: View {
                                 languageManager.string("overview.clientID"),
                                 text: $draft.clientID
                             )
-                            .textFieldStyle(.roundedBorder)
+                            .labelsHidden()
+                            .textFieldStyle(.plain)
                             .disabled(!connectionStatus.allowsClientIDRegeneration)
                             Button(action: onRegenerateClientID) {
                                 Image(systemName: "arrow.clockwise")

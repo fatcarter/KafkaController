@@ -35,6 +35,14 @@ struct ClusterListRow: View {
                     .font(.caption)
                     .foregroundStyle(statusColor)
             }
+
+            Spacer(minLength: 8)
+
+            Image(systemName: "line.3.horizontal")
+                .font(.caption)
+                .foregroundStyle(.tertiary)
+                .help(languageManager.string("action.reorderCluster"))
+                .accessibilityLabel(languageManager.string("action.reorderCluster"))
         }
         .padding(.vertical, 4)
     }

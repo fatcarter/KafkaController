@@ -1,5 +1,6 @@
 "nav.clusters" = "Kafka Clusters";
 "action.addCluster" = "新增 Cluster";
+"action.reorderCluster" = "拖动调整 Cluster 顺序";
 "state.noClusterSelected.title" = "未选择 Cluster";
 "state.noClusterSelected.description" = "先新增一个 Cluster，再开始管理 Kafka 配置。";
 "form.cluster.createHint" = "填写必填项后保存当前 Cluster。";
@@ -40,6 +41,10 @@
 "overview.noMatchingBrokerConfigurations" = "没有匹配的配置属性。";
 "overview.brokerConfiguration" = "Broker %d 配置";
 "overview.configurationCount" = "%d 项";
+"overview.configurationFilteredCount" = "%d / %d 项";
+"overview.configurationProperty" = "配置项";
+"overview.configurationValue" = "当前值";
+"overview.configurationAttributes" = "来源与属性";
 "overview.brokerConfigurationUnavailable" = "Broker %d 配置不可用";
 "overview.configurationSensitive" = "敏感值已隐藏";
 "overview.configurationUnavailable" = "未提供";

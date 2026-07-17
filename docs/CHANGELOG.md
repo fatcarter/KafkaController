@@ -4,17 +4,21 @@
 
 ### 新增
 
+- 左侧 Cluster 列表支持拖拽排序，排序结果持久化到 SwiftData；新建项追加到末尾，删除后自动压紧顺序。
 - Overview 的 Cluster Metadata 支持按 Broker 渐进读取全部 Kafka 配置属性，常见属性优先展示，并提供搜索、配置来源与默认/只读标记。
 - Client ID 支持使用刷新按钮重新生成；新建连接配置默认使用 `KafkaController-<8位字母数字>` 格式。
 - 连接持续超过一秒后支持取消，取消后可立即使用新的 Kafka handle 和 Socket 重试连接。
 
 ### 修复
 
+- 移除配置弹窗 Client ID 输入框内重复标签和多余边框，并降低 Overview 展开 Broker 配置后的滚动渲染开销。
 - 修复 Overview 快速重复刷新时可能基于旧 Broker 列表写回配置的问题，完整刷新流程统一互斥并通过 Metadata revision 丢弃过期结果。
 - 修复 Client ID 保存失败后的 SwiftData 回滚顺序，避免旧值恢复后留下未保存变更。
 
 ### 优化
 
+- Overview 的 Broker 配置改为“配置项、当前值、来源与属性”三列布局，长值支持稳定换行和文本选择；搜索时仅展示并展开包含匹配项的 Broker，同时显示匹配数与总数。
+- 旧版 Cluster 首次加载时沿用原“最近更新优先”规则生成连续人工顺序，后续编辑配置不再意外改变列表位置。
 - 消费者组列表继续使用轻量 `ListConsumerGroups` 首屏加载，并在列表发布后串行执行单组 `DescribeConsumerGroups`，逐行补全旧版 Kafka 缺失的状态和类型。
 - 单组 Describe 失败不再影响已展示列表或后续消费者组；刷新、断开连接及移除集群时会终止过期的后台补全任务。
 - 断开或失败状态允许编辑或重新生成 Client ID；连接中与已连接状态保持锁定，防止运行时客户端标识与保存配置不一致。

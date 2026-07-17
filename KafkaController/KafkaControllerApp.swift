@@ -219,6 +219,9 @@ enum KafkaPersistentStore {
                 .filter { !shouldRemoveFactoryDefault || $0 !== targetRecords[0] }
                 .map(ConfigurationIdentity.init(record:))
         )
+        var nextSortOrder = ClusterConfigurationOrdering.nextSortOrder(
+            in: targetRecords.filter { !shouldRemoveFactoryDefault || $0 !== targetRecords[0] }
+        )
         var insertedRecordCount = 0
         var duplicateRecordCount = 0
 
@@ -226,7 +229,7 @@ enum KafkaPersistentStore {
             targetContext.delete(targetRecords[0])
         }
 
-        for legacyRecord in legacyRecords {
+        for legacyRecord in ClusterConfigurationOrdering.sorted(legacyRecords) {
             let identity = ConfigurationIdentity(record: legacyRecord)
             guard knownConfigurations.insert(identity).inserted else {
                 duplicateRecordCount += 1
@@ -234,7 +237,8 @@ enum KafkaPersistentStore {
             }
 
             // SwiftData 模型实例不能跨上下文复用，因此逐字段复制，并显式保留原始创建和更新时间。
-            targetContext.insert(copyOf(legacyRecord))
+            targetContext.insert(copyOf(legacyRecord, sortOrder: nextSortOrder))
+            nextSortOrder += 1
             insertedRecordCount += 1
         }
 
@@ -266,7 +270,10 @@ enum KafkaPersistentStore {
         return applicationSupportDirectory.standardizedFileURL.path.hasSuffix(expectedSuffix)
     }
 
-    private static func copyOf(_ record: ClusterConfigurationRecord) -> ClusterConfigurationRecord {
+    private static func copyOf(
+        _ record: ClusterConfigurationRecord,
+        sortOrder: Int
+    ) -> ClusterConfigurationRecord {
         ClusterConfigurationRecord(
             name: record.name,
             bootstrapServers: record.bootstrapServers,
@@ -281,6 +288,7 @@ enum KafkaPersistentStore {
             sslKeyPassword: record.sslKeyPassword,
             requestTimeoutMilliseconds: record.requestTimeoutMilliseconds,
             enableSSLVerification: record.enableSSLVerification,
+            sortOrder: sortOrder,
             createdAt: record.createdAt,
             updatedAt: record.updatedAt
         )

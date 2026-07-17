@@ -16,6 +16,8 @@ final class ClusterConfigurationRecord {
     var sslKeyPassword: String
     var requestTimeoutMilliseconds: Int
     var enableSSLVerification: Bool
+    /// Cluster 在左侧列表中的人工排序位置，数值越小越靠前。
+    var sortOrder: Int = 0
     var createdAt: Date
     var updatedAt: Date
 
@@ -33,6 +35,7 @@ final class ClusterConfigurationRecord {
         sslKeyPassword: String,
         requestTimeoutMilliseconds: Int,
         enableSSLVerification: Bool,
+        sortOrder: Int = 0,
         createdAt: Date = .now,
         updatedAt: Date = .now
     ) {
@@ -49,6 +52,7 @@ final class ClusterConfigurationRecord {
         self.sslKeyPassword = sslKeyPassword
         self.requestTimeoutMilliseconds = requestTimeoutMilliseconds
         self.enableSSLVerification = enableSSLVerification
+        self.sortOrder = sortOrder
         self.createdAt = createdAt
         self.updatedAt = updatedAt
     }

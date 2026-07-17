@@ -7,6 +7,7 @@ KafkaController 是一个原生 macOS Kafka 桌面管理客户端。应用直接
 ### 集群连接
 
 - 新增、编辑、删除并持久化多个 Kafka 集群配置。
+- 左侧 Cluster 列表支持拖拽排序，人工顺序会持久化并在重启后保持不变。
 - 新建配置默认生成 `KafkaController-<8位字母数字>` Client ID。
 - 断开或连接失败时可以编辑、刷新 Client ID；连接中和已连接时保持锁定。
 - 连接超过一秒后可以取消，取消后能够立即使用全新的 Kafka handle 和 Socket 重试。
@@ -17,7 +18,7 @@ KafkaController 是一个原生 macOS Kafka 桌面管理客户端。应用直接
 - 展示 Broker、Topic、分区数量和 Broker 地址。
 - 按 Broker 渐进读取 `DescribeConfigs` 能够返回的全部配置属性。
 - 常见 Kafka 配置优先展示，其余配置按名称排序。
-- 支持配置搜索、来源、默认和只读标记。
+- Broker 配置采用“配置项、当前值、来源与属性”三列布局，支持搜索、匹配计数、默认和只读标记；配置行由系统滚动容器按需渲染。
 - 敏感配置值不会复制到 Swift；单 Broker 失败不影响其他 Metadata。
 
 ### Topic 与消息
@@ -47,7 +48,7 @@ SwiftUI Features
   -> Kafka Broker
 ```
 
-连接配置通过 SwiftData 保存为 `ClusterConfigurationRecord`，CloudKit 同步关闭。网络层返回 C 快照后立即复制为 Swift 值类型，避免界面持有 librdkafka event 或 metadata 指针。
+连接配置及左侧列表人工顺序通过 SwiftData 保存为 `ClusterConfigurationRecord`，CloudKit 同步关闭。网络层返回 C 快照后立即复制为 Swift 值类型，避免界面持有 librdkafka event 或 metadata 指针。
 
 连接取消采用 attempt ID 与 generation 隔离。旧同步请求不会被其他线程强制销毁；请求返回或超时后，持有它的 `KafkaClient` 在后台执行 `rd_kafka_destroy` 并释放 Socket。新重试始终创建独立客户端，不复用废弃 handle。
 
@@ -106,7 +107,7 @@ chmod +x ./scripts/build-local-app.sh
 ~/Library/Containers/cn.fatcarter.KafkaController/Data/Library/Application Support/KafkaController/KafkaController.store
 ```
 
-首次使用固定存储路径时，应用会检查同一沙盒中的旧 `default.store`，按完整连接配置执行一次性幂等合并。迁移保留原创建/更新时间，成功后写入标记；失败不会删除旧库或阻断应用启动。
+首次使用固定存储路径时，应用会检查同一沙盒中的旧 `default.store`，按完整连接配置执行一次性幂等合并。迁移保留原创建/更新时间并为记录生成连续列表顺序，成功后写入标记；失败不会删除旧库或阻断应用启动。升级前已存在的 Cluster 首次加载时沿用原“最近更新优先”顺序，之后仅由人工拖拽改变位置。
 
 ## Kafka 兼容性
 

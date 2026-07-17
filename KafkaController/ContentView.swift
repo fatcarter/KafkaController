@@ -14,8 +14,7 @@ struct ContentView: View {
 
     @Environment(\.modelContext) private var modelContext
     @EnvironmentObject private var languageManager: LanguageManager
-    @Query(sort: \ClusterConfigurationRecord.updatedAt, order: .reverse)
-    private var clusters: [ClusterConfigurationRecord]
+    @Query private var clusters: [ClusterConfigurationRecord]
 
     @StateObject private var viewModel = KafkaConfigurationViewModel()
     @State private var selectedClusterID: PersistentIdentifier?
@@ -25,21 +24,16 @@ struct ContentView: View {
     @State private var editingClusterID: PersistentIdentifier?
     @State private var showConfigurationSheet = false
     @State private var formMessage: FormMessage?
-    @State private var shouldScrollListToTop = false
+    @State private var clusterIDToReveal: PersistentIdentifier?
     @State private var configurationPersistenceError: String?
 
-    private let listTopID = "cluster-list-top"
     private let detailAnimation = Animation.easeInOut(duration: 0.24)
 
     var body: some View {
         NavigationSplitView {
             ScrollViewReader { proxy in
                 List(selection: $selectedClusterID) {
-                    Color.clear
-                        .frame(height: 0)
-                        .id(listTopID)
-
-                    ForEach(clusters) { cluster in
+                    ForEach(orderedClusters) { cluster in
                         ClusterListRow(
                             cluster: cluster,
                             status: viewModel.status(for: cluster.persistentModelID),
@@ -49,7 +43,9 @@ struct ContentView: View {
                             )
                         )
                         .tag(cluster.persistentModelID)
+                        .id(cluster.persistentModelID)
                     }
+                    .onMove(perform: moveClusters)
                 }
                 .navigationSplitViewColumnWidth(min: 320, ideal: 420)
                 .navigationTitle(languageManager.string("nav.clusters"))
@@ -62,12 +58,12 @@ struct ContentView: View {
                         }
                     }
                 }
-                .onChange(of: shouldScrollListToTop) { _, shouldScroll in
-                    guard shouldScroll else { return }
+                .onChange(of: clusterIDToReveal) { _, clusterID in
+                    guard let clusterID else { return }
                     withAnimation {
-                        proxy.scrollTo(listTopID, anchor: .top)
+                        proxy.scrollTo(clusterID, anchor: .center)
                     }
-                    shouldScrollListToTop = false
+                    clusterIDToReveal = nil
                 }
             }
         } detail: {
@@ -265,13 +261,14 @@ struct ContentView: View {
         }
         .task {
             ensureDefaultClusterIfNeeded()
+            normalizeClusterOrderIfNeeded()
             if selectedClusterID == nil {
-                selectedClusterID = clusters.first?.persistentModelID
+                selectedClusterID = orderedClusters.first?.persistentModelID
             }
         }
         .onChange(of: clusters.count) { _, _ in
             if selectedCluster == nil {
-                selectedClusterID = clusters.first?.persistentModelID
+                selectedClusterID = orderedClusters.first?.persistentModelID
             }
         }
         .onChange(of: selectedClusterID) { _, _ in
@@ -282,12 +279,16 @@ struct ContentView: View {
         }
     }
 
+    private var orderedClusters: [ClusterConfigurationRecord] {
+        ClusterConfigurationOrdering.sorted(clusters)
+    }
+
     private var selectedCluster: ClusterConfigurationRecord? {
         guard let selectedClusterID else {
-            return clusters.first
+            return orderedClusters.first
         }
 
-        return clusters.first { $0.persistentModelID == selectedClusterID } ?? clusters.first
+        return orderedClusters.first { $0.persistentModelID == selectedClusterID } ?? orderedClusters.first
     }
 
     private var editingCluster: ClusterConfigurationRecord? {
@@ -326,6 +327,41 @@ struct ContentView: View {
         }
     }
 
+    /// 旧版本没有人工顺序字段。首次加载时按原有更新时间规则生成连续位置，后续不再因编辑配置而改变顺序。
+    private func normalizeClusterOrderIfNeeded() {
+        guard ClusterConfigurationOrdering.normalize(clusters) else { return }
+
+        do {
+            try modelContext.save()
+            Self.logger.info("[CLUSTER_REORDER] Cluster顺序归一化完成 clusterCount=\(self.clusters.count, privacy: .public)")
+        } catch {
+            modelContext.rollback()
+            configurationPersistenceError = error.localizedDescription
+            Self.logger.error("[CLUSTER_REORDER] Cluster顺序归一化失败 clusterCount=\(self.clusters.count, privacy: .public) error=\(error.localizedDescription, privacy: .private)")
+        }
+    }
+
+    /// 将 macOS List 的拖拽结果一次性写回所有受影响记录，保证重启应用后顺序保持不变。
+    private func moveClusters(fromOffsets source: IndexSet, toOffset destination: Int) {
+        let previousOrder = orderedClusters.map(\.persistentModelID)
+        let reordered = ClusterConfigurationOrdering.move(
+            orderedClusters,
+            fromOffsets: source,
+            toOffset: destination
+        )
+        guard reordered.map(\.persistentModelID) != previousOrder else { return }
+
+        Self.logger.info("[CLUSTER_REORDER] 开始保存Cluster拖拽顺序 source=\(String(describing: source), privacy: .public) destination=\(destination, privacy: .public) clusterCount=\(reordered.count, privacy: .public)")
+        do {
+            try modelContext.save()
+            Self.logger.info("[CLUSTER_REORDER] Cluster拖拽顺序保存完成 destination=\(destination, privacy: .public) clusterCount=\(reordered.count, privacy: .public)")
+        } catch {
+            modelContext.rollback()
+            configurationPersistenceError = error.localizedDescription
+            Self.logger.error("[CLUSTER_REORDER] Cluster拖拽顺序保存失败 destination=\(destination, privacy: .public) clusterCount=\(reordered.count, privacy: .public) error=\(error.localizedDescription, privacy: .private)")
+        }
+    }
+
     private func createCluster() {
         draft = ClusterConfigurationDraft(configuration: .newCluster(name: "New Cluster"))
         editingClusterID = nil
@@ -356,6 +392,7 @@ struct ContentView: View {
 
         if isCreatingNewCluster {
             let record = ClusterConfigurationRecord(configuration: configuration)
+            record.sortOrder = ClusterConfigurationOrdering.nextSortOrder(in: clusters)
             modelContext.insert(record)
 
             do {
@@ -365,7 +402,7 @@ struct ContentView: View {
                 isCreatingNewCluster = false
                 selectedSection = .overview
                 formMessage = .success("form.cluster.saved")
-                shouldScrollListToTop = true
+                clusterIDToReveal = record.persistentModelID
                 closeConfigurationSheet()
             } catch {
                 modelContext.delete(record)
@@ -403,13 +440,17 @@ struct ContentView: View {
 
     private func deleteCluster(_ cluster: ClusterConfigurationRecord) {
         let deletedID = cluster.persistentModelID
+        let remainingClusters = orderedClusters.filter { $0.persistentModelID != deletedID }
+        for (index, remainingCluster) in remainingClusters.enumerated() {
+            remainingCluster.sortOrder = index
+        }
         viewModel.disconnect(clusterID: deletedID)
         viewModel.removeClusterState(clusterID: deletedID)
         modelContext.delete(cluster)
 
         do {
             try modelContext.save()
-            selectedClusterID = clusters.first { $0.persistentModelID != deletedID }?.persistentModelID
+            selectedClusterID = remainingClusters.first?.persistentModelID
             editingClusterID = nil
             isCreatingNewCluster = false
             selectedSection = .overview
